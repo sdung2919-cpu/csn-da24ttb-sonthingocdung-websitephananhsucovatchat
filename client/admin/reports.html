@@ -3,58 +3,2261 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4AA6DE">
   <title>CSVC - TVU | Quản lý & Phân công phản ánh</title>
+  <script src="admin.js"></script>
+  <script src="../js/report-storage.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; }
+    body {
+      background: #f5f7fb;
+      margin: 0;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 64px;
+      min-height: 64px;
+      background-color: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .navbar .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0d47a1;
+      white-space: nowrap;
+    }
+    .navbar .brand .brand-mark {
+      display: block;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .brand-name { display: flex; min-width: 0; flex-direction: column; gap: 2px; line-height: 1.1; }
+    .brand-name strong { color: #0d47a1; font-size: 15px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+    .brand-name small { color: #64748b; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    nav.navbar {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      background: var(--tvu-header) !important;
+      color: #fff !important;
+    }
+    nav.navbar .brand-name { color: #fff !important; }
+    nav.navbar .brand-name strong { color: #fff !important; }
+    nav.navbar .brand-name small { color: rgba(255, 255, 255, 0.8) !important; }
+    nav.navbar .nav-links a { color: #fff !important; }
+    nav.navbar .nav-links a:hover,
+    nav.navbar .nav-links a:focus-visible { background-color: rgba(255, 255, 255, 0.15) !important; color: #fff !important; }
+    nav.navbar .nav-links a[aria-current] { color: #fff !important; }
+    nav.navbar .nav-links.is-open a,
+    nav.navbar .nav-links.is-open a[aria-current] { color: #0756a5 !important; }
+    nav.navbar .nav-links.is-open a:hover,
+    nav.navbar .nav-links.is-open a:focus-visible { background-color: #eaf5ff !important; color: #0756a5 !important; }
+    nav.navbar .admin-account-name,
+    nav.navbar .admin-account-role,
+    nav.navbar .admin-logout { color: #fff !important; }
+    .navbar .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar .nav-links a {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 9px;
+      border-bottom: 2px solid transparent;
+      color: #172033;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .navbar .nav-links a:hover {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar .nav-links a[aria-current="page"] {
+      border-bottom-color: #FFE500;
+      color: #172033;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 16px auto;
+      padding: 0 18px;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      border: 1px solid #e5e7eb;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #eef0f3;
+      border-radius: 8px;
+    }
+    .admin-table th, .admin-table td {
+      padding: 9px 8px;
+      text-align: left;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+    .admin-table tbody tr {
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .admin-table tbody tr:hover {
+      background: #f9fafb;
+    }
+    .admin-table tbody tr.is-selected {
+      background: #fff9c2;
+    }
+    .admin-table tbody tr.is-selected:hover {
+      background: #fff9c2;
+    }
+    .admin-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #172033;
+      white-space: nowrap;
+    }
+    .admin-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .select-control {
+      padding: 7px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 4px;
+    }
+    .thumb-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .thumb-img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .thumb-img:hover {
+      transform: scale(1.08);
+      border-color: #111827;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .status-tiepnhan { background-color: #fef3c7; color: #b45309; }
+    .status-dangxuly { background-color: #dbeafe; color: #1d4ed8; }
+    .status-hoanthanh { background-color: #d1fae5; color: #047857; }
+    .btn-save {
+      position: relative;
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFE500;
+      color: #111827;
+      border: 1px solid #f0d900;
+      padding: 0;
+      border-radius: 9999px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-save:hover {
+      background-color: #e6ce00;
+      transform: translateY(-1px);
+    }
+    .btn-delete {
+      position: relative;
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      background-color: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 0;
+      border-radius: 9999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-delete:hover {
+      background-color: #fecaca;
+      transform: translateY(-1px);
+    }
+    .btn-save:focus-visible,
+    .btn-delete:focus-visible {
+      outline: 2px solid #FFE500;
+      outline-offset: 2px;
+    }
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cell-primary {
+      display: block;
+      color: #111827;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .cell-secondary {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .cell-secondary i {
+      flex: 0 0 auto;
+      color: #9ca3af;
+      font-size: 11px;
+    }
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .page-heading h1 {
+      margin: 0 0 4px;
+      color: #111827;
+      font-size: 21px;
+    }
+    .admin-context {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 5px;
+      padding: 4px 8px;
+      border: 1px solid #d5e8fb;
+      border-radius: 999px;
+      background: #eaf5ff;
+      color: #0756a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .page-heading p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fff;
+      color: #374151;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .stat-badge i { color: #8a7600; }
+    .stat-badge strong {
+      margin-left: 4px;
+      color: #111827;
+    }
+    .toolbar-card {
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+      overflow: visible;
+    }
+    .filter-field label {
+      display: block;
+      margin-bottom: 4px;
+      color: #4b5563;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .filter-control {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #fff;
+      color: #111827;
+      font-size: 13px;
+    }
+    .building-filter-picker {
+      position: relative;
+    }
+    .building-filter-native {
+      display: none;
+    }
+    .building-filter-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 38px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .building-filter-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      z-index: 15;
+      display: none;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.16);
+    }
+    .building-filter-picker.is-open .building-filter-menu {
+      display: block;
+    }
+    .building-filter-option {
+      display: block;
+      width: 100%;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .building-filter-option:hover,
+    .building-filter-option:focus-visible {
+      outline: none;
+      background: #fffcdf;
+    }
+    .building-filter-option[aria-selected="true"] {
+      color: #6b5800;
+      font-weight: 700;
+    }
+    .filter-control:focus,
+    .select-control:focus {
+      outline: 2px solid rgba(255, 229, 0, 0.35);
+      outline-offset: 1px;
+      border-color: #FFE500;
+    }
+    .building-filter-trigger:focus-visible,
+    .building-filter-picker.is-open .building-filter-trigger {
+      outline: 2px solid rgba(255, 229, 0, 0.35);
+      outline-offset: 1px;
+      border-color: #FFE500;
+    }
+    .batch-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 10px 0 8px;
+    }
+    .selection-count,
+    .result-count {
+      color: #6b7280;
+      font-size: 12.5px;
+    }
+    .batch-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-batch {
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fff;
+      color: #374151;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-batch-primary {
+      border-color: #e6ce00;
+      background: #FFE500;
+      color: #111827;
+    }
+    .btn-batch-danger {
+      border-color: #fecaca;
+      background: #fff1f2;
+      color: #b91c1c;
+    }
+    .btn-batch:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .report-link {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #1d4ed8;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    .report-link:hover {
+      text-decoration: underline;
+    }
+    .report-title {
+      display: block;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    .empty-state {
+      padding: 34px 18px !important;
+      color: #6b7280;
+      text-align: center !important;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.58);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .detail-modal {
+      width: min(760px, 100%);
+      max-height: min(85vh, 900px);
+      overflow-y: auto;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: modal-in 0.18s ease-out;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #fff;
+    }
+    .modal-header h2 {
+      margin: 0;
+      color: #111827;
+      font-size: 18px;
+    }
+    .modal-header p {
+      margin: 5px 0 0;
+      color: #6b7280;
+      font-size: 12px;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 7px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(200px, 0.8fr);
+      gap: 22px;
+      padding: 22px;
+    }
+    .detail-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 0;
+    }
+    .detail-item {
+      min-width: 0;
+    }
+    .detail-item-wide {
+      grid-column: 1 / -1;
+    }
+    .detail-item dt,
+    .modal-section-title {
+      margin: 0 0 5px;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .detail-item dd {
+      margin: 0;
+      color: #1f2937;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .modal-side {
+      padding-left: 18px;
+      border-left: 1px solid #e5e7eb;
+    }
+    .detail-location {
+      margin-bottom: 20px;
+    }
+    .detail-map {
+      width: 100%;
+      height: 250px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #f3f4f6;
+    }
+    .detail-map-fallback {
+      margin: 8px 0 0;
+      color: #6b7280;
+      font-size: 12px;
+    }
+    .google-maps-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .google-maps-link:hover {
+      text-decoration: underline;
+    }
+    .gps-map-marker {
+      border: 0;
+      background: transparent;
+      color: #dc2626;
+      font-size: 30px;
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(17, 24, 39, 0.35);
+    }
+    .history-list {
+      display: grid;
+      gap: 14px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .history-list li {
+      position: relative;
+      padding-left: 17px;
+      color: #374151;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .history-list li::before {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4b900;
+      content: "";
+    }
+    .history-date {
+      display: block;
+      margin-top: 2px;
+      color: #9ca3af;
+      font-size: 11px;
+    }
+    .detail-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .detail-image {
+      width: 76px;
+      height: 76px;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    .image-modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .image-modal img {
+      max-width: 85%;
+      max-height: 80vh;
+      border-radius: 8px;
+      border: 3px solid #FFE500;
+      object-fit: contain;
+    }
+    .image-modal .close-modal {
+      margin-top: 14px;
+      padding: 8px 20px;
+      background: #FFE500;
+      color: #111827;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (max-width: 700px) {
+      .navbar {
+        height: auto;
+        min-height: 64px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px 16px;
+      }
+      .navbar .nav-links {
+        width: 100%;
+        gap: 4px 8px;
+        flex-wrap: wrap;
+      }
+      .navbar .nav-links a {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 13px;
+      }
+      .container {
+        margin-top: 18px;
+        padding: 0 12px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      .modal-side {
+        padding: 18px 0 0;
+        border-top: 1px solid #e5e7eb;
+        border-left: 0;
+      }
+    }
+    @media (max-width: 520px) {
+      .detail-list {
+        grid-template-columns: 1fr;
+      }
+      .detail-item-wide {
+        grid-column: auto;
+      }
+      .modal-backdrop {
+        padding: 10px;
+      }
+      .modal-header,
+      .modal-body {
+        padding: 16px;
+      }
+    }
+
+    /* Giao diện quản trị CSVC - TVU */
+    :root {
+      --admin-yellow: #FFE500;
+      --admin-navy: #172033;
+      --admin-muted: #697586;
+      --admin-line: #e5e9f0;
+      --admin-bg: #f4f7fb;
+    }
+    body {
+      background:
+        radial-gradient(circle at 100% 0, rgba(255, 229, 0, 0.08), transparent 260px),
+        var(--admin-bg);
+      color: var(--admin-navy);
+    }
+    .navbar {
+      min-height: 64px;
+      padding: 7px clamp(16px, 3vw, 36px);
+      border-bottom: 1px solid #edf0f4;
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .navbar .brand {
+      gap: 10px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .navbar .brand .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+    .navbar .nav-links {
+      height: 48px;
+      gap: 4px;
+    }
+    .navbar .nav-links a {
+      min-height: 38px;
+      margin: 5px 0;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+    .navbar .nav-links a:hover {
+      background: #f7f8fa;
+      border-color: #edf0f4;
+    }
+    .navbar .nav-links a[aria-current="page"] {
+      border: 1px solid #ead900;
+      border-bottom: 1px solid #ead900;
+      background: var(--admin-yellow);
+      color: #25283a;
+      box-shadow: 0 3px 10px rgba(173, 151, 0, 0.12);
+    }
+    .container {
+      max-width: 1440px;
+      margin: 18px auto 32px;
+      padding: 0 clamp(12px, 2.4vw, 28px);
+    }
+    .page-heading {
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: nowrap;
+    }
+    .page-heading h1 {
+      margin-bottom: 3px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .page-heading p {
+      font-size: 12px;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(112px, 1fr));
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .stat-badge {
+      position: relative;
+      min-width: 112px;
+      min-height: 58px;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      overflow: hidden;
+      border: 1px solid #e8ebf0;
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(23, 32, 51, 0.025);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .stat-badge:hover {
+      transform: translateY(-2px);
+      border-color: #ddd;
+      box-shadow: 0 8px 18px rgba(23, 32, 51, 0.08);
+    }
+    .stat-badge i {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: #fff8bd;
+      color: #746300;
+      font-size: 13px;
+    }
+    .stat-badge strong {
+      display: block;
+      margin: 1px 0 0;
+      font-size: 19px;
+      line-height: 1;
+    }
+    .stat-badge.stat-total i { background: #eef1f5; color: #4d596b; }
+    .stat-badge.stat-received i { background: #fff2d2; color: #a86400; }
+    .stat-badge.stat-progress i { background: #e7efff; color: #315fa8; }
+    .stat-badge.stat-complete i { background: #dff3e8; color: #24704a; }
+    .stat-badge .stat-copy {
+      display: grid;
+      gap: 3px;
+      color: #747f8f;
+      font-size: 10.5px;
+      line-height: 1.15;
+    }
+    .card {
+      border: 1px solid #e7ebf1;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 3px 14px rgba(23, 32, 51, 0.035);
+    }
+    .toolbar-card {
+      margin-bottom: 10px;
+      padding: 12px 14px 14px;
+      overflow: visible;
+    }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .panel-heading h2 {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      color: #263143;
+      font-size: 13.5px;
+      line-height: 1.2;
+    }
+    .panel-heading h2 i {
+      color: #8a7600;
+      font-size: 12px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .filter-field label {
+      margin-bottom: 5px;
+      color: #4d596a;
+      font-size: 10.5px;
+    }
+    .filter-control,
+    .building-filter-trigger {
+      min-height: 38px;
+      border: 1px solid #dfe4eb;
+      border-radius: 7px;
+      background: #fbfcfd;
+      font-size: 12.5px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .filter-control:hover,
+    .building-filter-trigger:hover {
+      border-color: #cbd3de;
+      background: #fff;
+    }
+    .filter-control:focus,
+    .filter-control:focus-visible,
+    .building-filter-trigger:focus-visible,
+    .building-filter-picker.is-open .building-filter-trigger {
+      border-color: #d8c300;
+      outline: 0;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 229, 0, 0.16);
+    }
+    .batch-toolbar {
+      min-height: 44px;
+      margin: 0 0 8px;
+      padding: 0;
+    }
+    .selection-count {
+      color: #626d7d;
+      font-size: 11.5px;
+    }
+    .result-count {
+      margin-top: 2px;
+      color: #8a93a1;
+      font-size: 10.5px;
+    }
+    .btn-batch {
+      min-height: 34px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .btn-batch-primary {
+      border-color: #ecd800;
+      background: var(--admin-yellow);
+      box-shadow: 0 3px 8px rgba(194, 174, 0, 0.12);
+    }
+    .btn-batch-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #f2d900;
+      box-shadow: 0 6px 12px rgba(194, 174, 0, 0.16);
+    }
+    .btn-batch-danger {
+      background: #fff4f4;
+    }
+    .table-wrap {
+      border: 1px solid #edf0f4;
+      border-radius: 8px;
+    }
+    .admin-table {
+      min-width: 1180px;
+      font-size: 12px;
+    }
+    .admin-table th,
+    .admin-table td {
+      padding: 8px 7px;
+    }
+    .admin-table thead th {
+      height: 42px;
+      border-bottom: 1px solid #e4e8ef;
+      background: #f7f9fc;
+      color: #566174;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .admin-table tbody tr {
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .admin-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .admin-table tbody tr:hover {
+      background: #fafcff;
+    }
+    .admin-table tbody tr.is-selected {
+      background: #fffbea;
+      box-shadow: inset 3px 0 0 #e5d000;
+    }
+    .row-select,
+    #selectVisible {
+      width: 15px;
+      height: 15px;
+      accent-color: #d8c100;
+      cursor: pointer;
+    }
+    .report-link {
+      color: #285ea8;
+      font-size: 12.5px;
+    }
+    .report-title {
+      max-width: 240px;
+      overflow: hidden;
+      color: #263143;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cell-primary {
+      font-size: 12px;
+    }
+    .cell-secondary {
+      margin-top: 3px;
+      font-size: 10.5px;
+    }
+    .thumb-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
+    }
+    .select-control {
+      min-height: 32px;
+      margin-bottom: 4px;
+      padding: 5px 7px;
+      border: 1px solid #dde3ea;
+      border-radius: 6px;
+      background: #fff;
+      color: #3b4658;
+      font-size: 11px;
+    }
+    .select-control:last-child {
+      margin-bottom: 0;
+    }
+    .status-pill {
+      min-height: 23px;
+      margin-bottom: 4px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+    }
+    .status-tiepnhan {
+      background: #fff3d6;
+      color: #9a6500;
+    }
+    .status-dangxuly {
+      background: #e7efff;
+      color: #315fa8;
+    }
+    .status-hoanthanh {
+      background: #def3e8;
+      color: #24704a;
+    }
+    .action-buttons {
+      gap: 5px;
+    }
+    .btn-save,
+    .btn-delete {
+      width: 31px;
+      height: 31px;
+      border-radius: 7px;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .detail-modal {
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+    }
+    .modal-header {
+      padding: 14px 18px;
+    }
+    .modal-body {
+      padding: 18px;
+      gap: 18px;
+    }
+    @media (max-width: 1100px) {
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .stats-bar {
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .stat-badge {
+        min-width: 0;
+      }
+    }
+    @media (max-width: 760px) {
+      .navbar {
+        gap: 4px;
+      }
+      .navbar .nav-links {
+        height: auto;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+      }
+      .navbar .nav-links a {
+        white-space: nowrap;
+      }
+      .container {
+        margin-top: 12px;
+      }
+      .stats-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .batch-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .batch-actions {
+        width: 100%;
+      }
+      .btn-batch {
+        flex: 1;
+      }
+    }
+    @media (max-width: 520px) {
+      .navbar .brand {
+        font-size: 14px;
+      }
+      .navbar .brand .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+      .page-heading h1 {
+        font-size: 19px;
+      }
+      .stat-badge {
+        min-height: 54px;
+        padding: 7px 8px;
+      }
+      .stat-badge i {
+        width: 31px;
+        height: 31px;
+        flex-basis: 31px;
+      }
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-card {
+        padding: 11px;
+      }
+      .batch-actions {
+        flex-direction: column;
+      }
+      .btn-batch {
+        width: 100%;
+      }
+    }
+    .admin-header-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .admin-account-divider {
+      width: 1px;
+      height: 24px;
+      flex: 0 0 1px;
+      background: #e2e8f0;
+    }
+    .admin-account {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .admin-account-avatar {
+      display: inline-grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+    .admin-account-copy {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.15;
+    }
+    .admin-account-name {
+      display: block;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .admin-account-role { display: block; }
+    .admin-logout {
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .admin-logout:focus-visible,
+    .admin-nav-toggle:focus-visible {
+      outline: 2px solid #1685d8;
+      outline-offset: 2px;
+    }
+    .admin-nav-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #fff;
+      color: #0d47a1;
+      cursor: pointer;
+    }
+    @media (max-width: 1100px) {
+      .navbar { gap: 8px; }
+      .admin-nav-toggle { display: inline-grid; }
+      .navbar .nav-links { display: none; }
+      .navbar .nav-links.is-open {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 8px;
+        z-index: 60;
+        display: flex;
+        width: min(280px, calc(100vw - 16px));
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 8px;
+        overflow: visible;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .16);
+      }
+      .navbar .nav-links.is-open a {
+        width: 100%;
+        justify-content: flex-start;
+        white-space: nowrap;
+      }
+      .admin-header-actions { gap: 8px; }
+      .admin-account-name { max-width: 120px; }
+    }
+    @media (max-width: 520px) {
+      .navbar {
+        gap: 4px;
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+      .navbar .brand { gap: 6px; }
+      .navbar .brand .brand-name strong { font-size: 12px; }
+      .navbar .brand .brand-name small { font-size: 9px; }
+      .admin-header-actions { gap: 6px; }
+      .admin-account { gap: 6px; }
+      .admin-account-divider { height: 20px; }
+      .admin-account-avatar {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+      }
+      .admin-account-name { max-width: 72px; font-size: 12px; }
+      .admin-account-role { font-size: 10px; }
+      .admin-nav-toggle {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+      }
+      .admin-logout { padding: 5px 6px; font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .navbar { padding-right: 6px; padding-left: 6px; }
+      .navbar .brand { gap: 4px; }
+      .navbar .brand .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+      .navbar .brand .brand-name small { display: none; }
+      .admin-header-actions { gap: 4px; }
+      .admin-account { gap: 4px; }
+      .admin-account-avatar { width: 24px; height: 24px; flex-basis: 24px; }
+      .admin-account-copy { max-width: 58px; }
+      .admin-account-name,
+      .admin-account-role { max-width: 58px; font-size: 9px; }
+      .admin-nav-toggle { width: 28px; height: 28px; flex-basis: 28px; }
+      .admin-logout { padding: 4px 5px; font-size: 10px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/tvu-theme.css">
+  <!-- Khai báo manifest và chế độ cài đặt PWA cho iOS. -->
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
 </head>
 <body>
 
-  <nav class="navbar">
+  <nav class="navbar sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200" aria-label="Điều hướng quản trị">
     <div class="brand">
-      <i class="fa-solid fa-wrench"></i> CSVC - TVU (Quản trị)
+      <img class="brand-mark shrink-0" src="../images/tvu-csvc-logo.png" alt="Logo phản ánh sự cố CSVC - TVU">
+      <span class="brand-name">
+        <strong class="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-[#000000]">CSVC - TVU</strong>
+        <small class="whitespace-nowrap text-[11px] font-medium text-slate-500">Đại học Trà Vinh</small>
+      </span>
     </div>
-    <div class="nav-links">
-      <a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
-      <a href="reports.html" style="text-decoration: underline;"><i class="fa-solid fa-list-check"></i> Quản lý phản ánh</a>
+    <div class="nav-links" id="adminNavLinks">
+      <a href="dashboard.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Tổng quan</a>
+      <a href="reports.html" class="border-b-2 border-[#FFE500]" aria-current="page"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Quản lý phản ánh</a>
+      <a href="../student/create-report.html"><i class="fa-solid fa-paper-plane"></i> Tạo phản ánh mới</a>
       <a href="../index.html"><i class="fa-solid fa-house"></i> Về trang chủ</a>
+    </div>
+    <div class="admin-header-actions">
+      <button class="admin-nav-toggle" id="adminNavToggle" type="button" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="adminNavLinks">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+      <span class="admin-account-divider h-6 w-px bg-slate-200" aria-hidden="true"></span>
+      <div class="admin-account" aria-label="Tài khoản đang đăng nhập">
+        <span class="admin-account-avatar bg-blue-50 text-[#0D47A1]" aria-hidden="true">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        <span class="admin-account-copy">
+          <strong class="admin-account-name text-sm font-bold text-slate-800 whitespace-nowrap" id="adminAccountName">Ban Quản trị CSVC</strong>
+          <small class="admin-account-role text-xs font-medium text-[#1E88E5] whitespace-nowrap">Quản trị hệ thống</small>
+        </span>
+      </div>
+      <button class="admin-logout text-xs font-medium text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg" id="adminLogoutButton" type="button">Đăng xuất</button>
     </div>
   </nav>
 
-  <div class="container" style="max-width: 1200px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <main class="container">
+    <header class="page-heading">
       <div>
-        <h2><i class="fa-solid fa-gears" style="color: var(--primary-yellow);"></i> Quản lý & Điều phối sự cố cơ sở vật chất</h2>
-        <p style="font-size: 13px; color: #666;">Tiếp nhận thông tin, phân loại và phân công nhân viên kỹ thuật xử lý.</p>
+        <span class="admin-context"><i class="fa-solid fa-user-shield" aria-hidden="true"></i>Khu vực quản trị</span>
+        <h1><i class="fa-solid fa-list-check" style="color: #172033;"></i> Quản lý phản ánh</h1>
+        <p>Tra cứu, phân loại và theo dõi tiến độ xử lý sự cố cơ sở vật chất.</p>
       </div>
-      <div>
-        <span class="badge" style="background-color: var(--primary-yellow); color: #000; padding: 8px 16px; font-size: 14px;">
-          Tổng số: <strong id="totalCount">0</strong>
-        </span>
+      <div class="stats-bar" aria-label="Thống kê trạng thái phản ánh">
+        <span class="stat-badge stat-total"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span class="stat-copy">Tổng số<strong id="totalCount">0</strong></span></span>
+        <span class="stat-badge stat-received"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span class="stat-copy">Tiếp nhận<strong id="countTiepNhan">0</strong></span></span>
+        <span class="stat-badge stat-progress"><i class="fa-solid fa-gears" aria-hidden="true"></i><span class="stat-copy">Đang xử lý<strong id="countDangXuLy">0</strong></span></span>
+        <span class="stat-badge stat-complete"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span class="stat-copy">Hoàn thành<strong id="countHoanThanh">0</strong></span></span>
       </div>
-    </div>
+    </header>
 
-    <div class="card">
-      <div class="admin-table-container">
+    <section class="card toolbar-card" aria-label="Tìm kiếm và lọc phản ánh">
+      <div class="panel-heading">
+        <h2><i class="fa-solid fa-sliders" aria-hidden="true"></i>Tìm kiếm và lọc</h2>
+      </div>
+      <div class="filter-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="filter-field">
+          <label for="searchInput">Tìm mã phiếu hoặc tiêu đề</label>
+          <input id="searchInput" class="filter-control" type="search" placeholder="Ví dụ: PA123, máy chiếu..." autocomplete="off">
+        </div>
+        <div class="filter-field">
+          <label id="buildingFilterLabel" for="buildingFilterPickerButton">Khu / Tòa nhà</label>
+          <select id="buildingFilter" class="filter-control building-filter-native" aria-hidden="true" tabindex="-1">
+            <option value="">Tất cả tòa nhà</option>
+          </select>
+          <div class="building-filter-picker" id="buildingFilterPicker">
+            <button class="building-filter-trigger" id="buildingFilterPickerButton" type="button" role="combobox"
+              aria-labelledby="buildingFilterLabel buildingFilterPickerValue" aria-haspopup="listbox"
+              aria-expanded="false" aria-controls="buildingFilterMenu">
+              <span id="buildingFilterPickerValue">Tất cả tòa nhà</span>
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="building-filter-menu" id="buildingFilterMenu" role="listbox" aria-labelledby="buildingFilterLabel"></div>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label for="categoryFilter">Danh mục</label>
+          <select id="categoryFilter" class="filter-control">
+            <option value="">Tất cả danh mục</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="priorityFilter">Mức độ ưu tiên</label>
+          <select id="priorityFilter" class="filter-control">
+            <option value="">Tất cả mức độ</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="batch-toolbar">
+        <div>
+          <div class="selection-count" id="selectionCount">Chưa chọn phản ánh nào</div>
+          <div class="result-count" id="resultCount" aria-live="polite"></div>
+        </div>
+        <div class="batch-actions">
+          <button id="bulkApproveButton" class="btn-batch btn-batch-primary" type="button" disabled>
+            <i class="fa-solid fa-check"></i> Duyệt (Đang xử lý)
+          </button>
+          <button id="bulkDeleteButton" class="btn-batch btn-batch-danger" type="button" disabled>
+            <i class="fa-solid fa-trash"></i> Xóa đã chọn
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
         <table class="admin-table">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Tiêu đề & Vị trí</th>
+              <th><input id="selectVisible" type="checkbox" aria-label="Chọn tất cả phản ánh đang hiển thị"></th>
+              <th>Mã & Ngày gửi</th>
+              <th style="min-width: 220px;">Tiêu đề & Vị trí</th>
               <th>Người phản ánh</th>
-              <th>Danh mục</th>
-              <th>Trạng thái</th>
-              <th>Kỹ thuật viên phụ trách</th>
-              <th>Thao tác</th>
+              <th>Ảnh</th>
+              <th style="min-width: 170px;">Phân loại & Ưu tiên</th>
+              <th style="min-width: 185px;">Kỹ thuật viên</th>
+              <th style="min-width: 165px;">Tiến độ</th>
+              <th style="width: 110px;">Thao tác</th>
             </tr>
           </thead>
-          <tbody id="reportsTableBody">
-            <!-- Dữ liệu được nạp động qua JS -->
-          </tbody>
+          <tbody id="adminTableBody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
+  </main>
+
+  <div id="detailBackdrop" class="modal-backdrop" role="presentation">
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <header class="modal-header">
+        <div>
+          <h2 id="detailTitle">Chi tiết phản ánh</h2>
+          <p id="detailSubtitle"></p>
+        </div>
+        <button class="modal-close" type="button" data-close-detail aria-label="Đóng">&times;</button>
+      </header>
+      <div class="modal-body">
+        <dl id="detailList" class="detail-list"></dl>
+        <aside class="modal-side">
+          <section class="detail-location" aria-labelledby="detailLocationTitle">
+            <h3 class="modal-section-title" id="detailLocationTitle">Vị trí GPS</h3>
+            <div class="detail-map" id="detailMap" hidden></div>
+            <p class="detail-map-fallback" id="detailMapFallback">Không có dữ liệu định vị GPS cho phiếu này</p>
+            <a class="google-maps-link" id="googleMapsLink" hidden target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Mở trên Google Maps
+            </a>
+          </section>
+          <h3 class="modal-section-title">Lịch sử trạng thái</h3>
+          <ol id="historyList" class="history-list"></ol>
+          <h3 class="modal-section-title" style="margin-top: 22px;">Ảnh minh chứng</h3>
+          <div id="detailImages" class="detail-images"></div>
+        </aside>
+      </div>
+    </section>
   </div>
 
-  <script src="../js/admin.js"></script>
+  <div id="imgModal" class="image-modal" role="dialog" aria-modal="true" aria-label="Ảnh minh chứng phóng to">
+    <img id="modalTargetImg" src="" alt="Ảnh minh chứng phóng to">
+    <button class="close-modal" type="button" data-close-image>Đóng ảnh</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const STORAGE_KEY = window.TvuReportsStorage.KEY;
+    const categories = [
+      'Thiết bị CNTT & Giảng dạy (Máy chiếu, micro, máy tính, mạng Wi-Fi, tivi)',
+      'Hệ thống Điện & Điện lạnh (Máy lạnh, quạt trần, đèn chiếu sáng, ổ cắm, chập điện)',
+      'Hệ thống Nước & Vệ sinh (Vòi nước, bồn cầu, nghẹt ống, rò rỉ nước, ngập úng)',
+      'Nội thất phòng học (Bàn ghế gãy/lung lay, bảng từ, bục giảng, rèm cửa)',
+      'Hạ tầng & Kiến trúc (Hư ổ khóa, vỡ cửa kính, trần dột nước, tường bong tróc)',
+      'An toàn & Ngoại cảnh (Camera, bình chữa cháy, cây ngã đổ, đèn hành lang)',
+      'Sự cố khác'
+    ];
+    const priorities = ['Bình thường', 'Khẩn cấp'];
+    const statuses = ['Tiếp nhận', 'Đang xử lý', 'Hoàn thành'];
+    const buildings = [
+      'Khu 1 - Tòa nhà A1',
+      'Khu 1 - Tòa nhà A2',
+      'Khu 1 - Tòa nhà A3',
+      'Khu 1 - Tòa nhà B1',
+      'Khu 1 - Tòa nhà B2',
+      'Khu 1 - Tòa nhà B3',
+      'Khu 1 - Tòa nhà B4',
+      'Khu 1 - Tòa nhà B5',
+      'Khu 1 - Tòa nhà B6',
+      'Khu 1 - Tòa nhà B7',
+      'Khu 1 - Tòa nhà B9',
+      'Khu 1 - Tòa nhà D3',
+      'Khu 1 - Tòa nhà D5',
+      'Khu 1 - Tòa nhà D6',
+      'Khu 1 - Tòa nhà D7',
+      'Khu 1 - Tòa nhà D8',
+      'Khu 1 - Tòa nhà C1',
+      'Khu 1 - Tòa nhà C2',
+      'Khu 1 - Tòa nhà C3',
+      'Khu 1 - Tòa nhà C4',
+      'Khu 1 - Tòa nhà C5',
+      'Khu 1 - Tòa nhà C6',
+      'Khu 1 - Tòa nhà C7',
+      'Khu 1 - Tòa nhà C8',
+    ];
+    const technicians = [
+      'Trần Minh Hiếu (Tổ CNTT)',
+      'Nguyễn Văn Tuấn (Tổ Điện)',
+      'Lê Hoàng Nam (Tổ Cấp thoát nước)',
+      'Phạm Quốc Bảo (Tổ Mộc - CSVC)'
+    ];
+    const selectedIndexes = new Set();
+    let visibleIndexes = [];
+    let detailMapInstance = null;
+
+    function readReports() {
+      return window.TvuReportsStorage.read();
+    }
+
+    function saveReports(reports) {
+      try {
+        window.TvuReportsStorage.write(reports);
+        return true;
+      } catch (error) {
+        console.error('Không thể lưu dữ liệu phản ánh:', error);
+        alert('Không thể lưu thay đổi. Vui lòng kiểm tra dung lượng lưu trữ của trình duyệt.');
+        return false;
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const borderColors = {
+        success: 'border-green-500',
+        error: 'border-red-500',
+        info: 'border-blue-500'
+      };
+      const toast = makeElement(
+        'div',
+        `fixed top-5 right-5 z-50 max-w-sm rounded-lg bg-white px-4 py-3 shadow-lg border-l-4 ${borderColors[type] || borderColors.success} transform translate-x-full opacity-0 transition-all duration-300 ease-out`,
+        message
+      );
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-x-full', 'opacity-0');
+        toast.classList.add('translate-x-0', 'opacity-100');
+      });
+
+      window.setTimeout(() => {
+        toast.classList.remove('translate-x-0', 'opacity-100');
+        toast.classList.add('translate-x-full', 'opacity-0');
+        window.setTimeout(() => toast.remove(), 300);
+      }, 2700);
+    }
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function appendCell(row, content, className) {
+      const cell = document.createElement('td');
+      if (className) cell.className = className;
+      if (content instanceof Node) cell.appendChild(content);
+      else if (content !== undefined && content !== null) cell.textContent = content;
+      row.appendChild(cell);
+      return cell;
+    }
+
+    function createSelect(options, value, className, ariaLabel) {
+      const select = makeElement('select', className);
+      select.setAttribute('aria-label', ariaLabel);
+      options.forEach(optionValue => {
+        const option = makeElement('option', '', optionValue);
+        option.value = optionValue;
+        option.selected = optionValue === value;
+        select.appendChild(option);
+      });
+      return select;
+    }
+
+    function populateFilter(selectId, options) {
+      const select = document.getElementById(selectId);
+      const selectedValue = select.value;
+      const firstOption = select.options[0];
+      select.replaceChildren(firstOption);
+      options.forEach(value => {
+        const option = makeElement('option', '', value);
+        option.value = value;
+        select.appendChild(option);
+      });
+      if (options.includes(selectedValue)) select.value = selectedValue;
+      if (selectId === 'buildingFilter') renderBuildingFilterOptions();
+    }
+
+    function renderBuildingFilterOptions() {
+      const select = document.getElementById('buildingFilter');
+      const picker = document.getElementById('buildingFilterPicker');
+      const trigger = document.getElementById('buildingFilterPickerButton');
+      const value = document.getElementById('buildingFilterPickerValue');
+      const menu = document.getElementById('buildingFilterMenu');
+      const selectedOption = select.options[select.selectedIndex];
+      value.textContent = selectedOption ? selectedOption.textContent : 'Tất cả tòa nhà';
+      menu.replaceChildren();
+
+      Array.from(select.options).forEach(option => {
+        const item = document.createElement('button');
+        item.className = 'building-filter-option';
+        item.type = 'button';
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(option.value === select.value));
+        item.dataset.value = option.value;
+        item.textContent = option.textContent;
+        item.addEventListener('click', () => {
+          select.value = item.dataset.value;
+          value.textContent = item.textContent;
+          picker.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+    }
+
+    function closeBuildingFilter(returnFocus) {
+      const picker = document.getElementById('buildingFilterPicker');
+      const trigger = document.getElementById('buildingFilterPickerButton');
+      picker.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) trigger.focus();
+    }
+
+    function openBuildingFilter() {
+      const picker = document.getElementById('buildingFilterPicker');
+      const trigger = document.getElementById('buildingFilterPickerButton');
+      const select = document.getElementById('buildingFilter');
+      const options = Array.from(document.querySelectorAll('#buildingFilterMenu [role="option"]'));
+      const selectedIndex = options.findIndex(option => option.dataset.value === select.value);
+      picker.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      (options[selectedIndex >= 0 ? selectedIndex : 0] || trigger).focus();
+    }
+
+    function getBuilding(location) {
+      const locationText = String(location || '');
+      if (locationText.includes('Khu 1 - Giảng đường B2, B3, B4')) {
+        return 'Khu 1 - Giảng đường (chưa xác định tòa)';
+      }
+      return buildings.find(building => locationText.includes(building)) || '';
+    }
+
+    function updateFilterOptions(reports) {
+      const usedBuildings = [...new Set(reports
+        .map(report => getBuilding(report.location))
+        .filter(building => building && ![
+          'Khu 1 - Tòa nhà Khối A',
+          'Khu 1 - Tòa nhà Khối C'
+        ].includes(building)))];
+      const usedCategories = [...new Set(reports.map(report => report.category).filter(Boolean))];
+      const usedPriorities = [...new Set(reports.map(report => report.priority).filter(Boolean))];
+      populateFilter('buildingFilter', [...new Set([...buildings, ...usedBuildings])]);
+      populateFilter('categoryFilter', [...new Set([...categories, ...usedCategories])]);
+      populateFilter('priorityFilter', [...new Set([...priorities, ...usedPriorities])]);
+    }
+
+    function updateStats(reports) {
+      document.getElementById('totalCount').textContent = reports.length;
+      document.getElementById('countTiepNhan').textContent = reports.filter(report => report.status === 'Tiếp nhận').length;
+      document.getElementById('countDangXuLy').textContent = reports.filter(report => report.status === 'Đang xử lý').length;
+      document.getElementById('countHoanThanh').textContent = reports.filter(report => report.status === 'Hoàn thành').length;
+    }
+
+    function getFilteredReports(reports) {
+      const query = document.getElementById('searchInput').value.trim().toLocaleLowerCase('vi');
+      const buildingFilter = document.getElementById('buildingFilter').value;
+      const categoryFilter = document.getElementById('categoryFilter').value;
+      const priorityFilter = document.getElementById('priorityFilter').value;
+
+      return reports
+        .map((report, index) => ({ report, index }))
+        .filter(({ report }) => {
+          const matchesQuery = !query ||
+            String(report.id || '').toLocaleLowerCase('vi').includes(query) ||
+            String(report.title || '').toLocaleLowerCase('vi').includes(query);
+          return matchesQuery &&
+            (!buildingFilter || getBuilding(report.location) === buildingFilter) &&
+            (!categoryFilter || report.category === categoryFilter) &&
+            (!priorityFilter || report.priority === priorityFilter);
+        });
+    }
+
+    function updateSelectionControls() {
+      const selectedCount = selectedIndexes.size;
+      document.getElementById('selectionCount').textContent = selectedCount
+        ? `Đã chọn ${selectedCount} phản ánh`
+        : 'Chưa chọn phản ánh nào';
+      document.getElementById('bulkApproveButton').disabled = selectedCount === 0;
+      document.getElementById('bulkDeleteButton').disabled = selectedCount === 0;
+      const selectVisible = document.getElementById('selectVisible');
+      const selectedVisible = visibleIndexes.filter(index => selectedIndexes.has(index)).length;
+      selectVisible.checked = visibleIndexes.length > 0 && selectedVisible === visibleIndexes.length;
+      selectVisible.indeterminate = selectedVisible > 0 && selectedVisible < visibleIndexes.length;
+    }
+
+    function statusClass(status) {
+      if (status === 'Tiếp nhận') return 'status-tiepnhan';
+      if (status === 'Đang xử lý') return 'status-dangxuly';
+      return 'status-hoanthanh';
+    }
+
+    function buildReportRow(report, index) {
+      const row = document.createElement('tr');
+      row.dataset.index = index;
+      if (selectedIndexes.has(index)) row.classList.add('is-selected');
+
+      const selectCell = document.createElement('td');
+      const checkbox = makeElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'row-select';
+      checkbox.dataset.index = index;
+      checkbox.checked = selectedIndexes.has(index);
+      checkbox.setAttribute('aria-label', `Chọn phản ánh ${report.id || ''}`);
+      selectCell.appendChild(checkbox);
+      row.appendChild(selectCell);
+
+      const reportId = makeElement('button', 'report-link', `#${report.id || '—'}`);
+      reportId.type = 'button';
+      reportId.dataset.openDetail = index;
+      const idCell = document.createElement('td');
+      idCell.appendChild(reportId);
+      idCell.appendChild(makeElement('div', '', report.createdAt || 'Mới gửi'));
+      row.appendChild(idCell);
+
+      const titleCell = document.createElement('td');
+      const title = makeElement('button', 'report-link report-title', report.title || 'Chưa có tiêu đề');
+      title.type = 'button';
+      title.dataset.openDetail = index;
+      titleCell.appendChild(title);
+      const location = makeElement('div', 'cell-secondary', report.location || 'Chưa cập nhật vị trí');
+      const locationIcon = makeElement('i', 'fa-solid fa-location-dot');
+      locationIcon.setAttribute('aria-hidden', 'true');
+      location.prepend(locationIcon);
+      titleCell.appendChild(location);
+      row.appendChild(titleCell);
+
+      const reporterCell = document.createElement('td');
+      const reporter = String(report.reporter || 'Không rõ');
+      const reporterMatch = reporter.match(/^(.*?)\s+\(([^()]*)\)$/);
+      reporterCell.appendChild(makeElement('span', 'cell-primary', reporterMatch ? reporterMatch[1] : reporter));
+      const reporterRole = makeElement('span', 'cell-secondary', reporterMatch ? reporterMatch[2] : 'Người phản ánh');
+      const reporterIcon = makeElement('i', 'fa-regular fa-user');
+      reporterIcon.setAttribute('aria-hidden', 'true');
+      reporterRole.prepend(reporterIcon);
+      reporterCell.appendChild(reporterRole);
+      row.appendChild(reporterCell);
+
+      const imageCell = document.createElement('td');
+      const imageList = Array.isArray(report.images) ? report.images : [];
+      if (imageList.length) {
+        const thumbnails = makeElement('div', 'thumb-group');
+        imageList.forEach((source, imageIndex) => {
+          const image = makeElement('img', 'thumb-img');
+          image.src = source;
+          image.alt = `Ảnh minh chứng ${imageIndex + 1}`;
+          image.loading = 'lazy';
+          image.dataset.openImage = source;
+          thumbnails.appendChild(image);
+        });
+        imageCell.appendChild(thumbnails);
+      } else {
+        imageCell.appendChild(makeElement('span', '', 'Không có ảnh'));
+      }
+      row.appendChild(imageCell);
+
+      const classificationCell = document.createElement('td');
+      const categorySelect = createSelect(
+        [...new Set([...categories, report.category].filter(Boolean))],
+        report.category || categories[0],
+        'select-control',
+        'Danh mục sự cố'
+      );
+      categorySelect.dataset.field = 'category';
+      const prioritySelect = createSelect(
+        [...new Set([...priorities, report.priority].filter(Boolean))],
+        report.priority || priorities[0],
+        'select-control',
+        'Mức độ ưu tiên'
+      );
+      prioritySelect.dataset.field = 'priority';
+      classificationCell.append(categorySelect, prioritySelect);
+      row.appendChild(classificationCell);
+
+      const technicianCell = document.createElement('td');
+      const technicianOptions = [...new Set(['', ...technicians, report.technician].filter(value => value !== null && value !== undefined))];
+      const technicianSelect = createSelect(technicianOptions, report.technician || '', 'select-control', 'Kỹ thuật viên');
+      technicianSelect.options[0].textContent = '-- Chưa phân công --';
+      technicianSelect.dataset.field = 'technician';
+      technicianCell.appendChild(technicianSelect);
+      row.appendChild(technicianCell);
+
+      const statusCell = document.createElement('td');
+      statusCell.appendChild(makeElement('span', `status-pill ${statusClass(report.status)}`, report.status || 'Tiếp nhận'));
+      const statusSelect = createSelect(statuses, statuses.includes(report.status) ? report.status : 'Tiếp nhận', 'select-control', 'Trạng thái xử lý');
+      statusSelect.dataset.field = 'status';
+      statusCell.appendChild(statusSelect);
+      row.appendChild(statusCell);
+
+      const actionCell = document.createElement('td');
+      const actionButtons = makeElement('div', 'action-buttons');
+      const saveButton = makeElement('button', 'btn-save');
+      saveButton.type = 'button';
+      saveButton.dataset.saveReport = index;
+      saveButton.setAttribute('aria-label', 'Lưu thay đổi');
+      saveButton.title = 'Lưu thay đổi';
+      const saveIcon = makeElement('i', 'fa-solid fa-floppy-disk');
+      saveIcon.setAttribute('aria-hidden', 'true');
+      saveButton.appendChild(saveIcon);
+      const deleteButton = makeElement('button', 'btn-delete');
+      deleteButton.type = 'button';
+      deleteButton.dataset.deleteReport = index;
+      deleteButton.setAttribute('aria-label', 'Xóa phản ánh');
+      deleteButton.title = 'Xóa phản ánh';
+      const deleteIcon = makeElement('i', 'fa-solid fa-trash');
+      deleteIcon.setAttribute('aria-hidden', 'true');
+      deleteButton.appendChild(deleteIcon);
+      actionButtons.append(saveButton, deleteButton);
+      actionCell.appendChild(actionButtons);
+      row.appendChild(actionCell);
+      return row;
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      try {
+        const reports = readReports();
+        updateStats(reports);
+        updateFilterOptions(reports);
+        const filteredReports = getFilteredReports(reports);
+        visibleIndexes = filteredReports.map(({ index }) => index);
+        tbody.replaceChildren();
+
+        if (!filteredReports.length) {
+          const row = document.createElement('tr');
+          const cell = makeElement('td', 'empty-state',
+            reports.length ? 'Không tìm thấy phản ánh phù hợp bộ lọc.' : 'Chưa có phản ánh sự cố nào được gửi lên hệ thống.');
+          cell.colSpan = 9;
+          row.appendChild(cell);
+          tbody.appendChild(row);
+        } else {
+          filteredReports.forEach(({ report, index }) => tbody.appendChild(buildReportRow(report, index)));
+        }
+
+        document.getElementById('resultCount').textContent =
+          `Đang hiển thị ${filteredReports.length} / ${reports.length} phản ánh`;
+        updateSelectionControls();
+      } catch (error) {
+        console.error('Không thể đọc dữ liệu phản ánh:', error);
+        updateStats([]);
+        tbody.replaceChildren();
+        const row = document.createElement('tr');
+        const cell = makeElement('td', 'empty-state', 'Không thể đọc dữ liệu phản ánh trong trình duyệt.');
+        cell.colSpan = 9;
+        row.appendChild(cell);
+        tbody.appendChild(row);
+      }
+    }
+
+    function formatTimestamp(value) {
+      if (!value) return 'Thời gian chưa được ghi nhận';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('vi-VN');
+    }
+
+    function addDetailItem(list, label, value, wide) {
+      const item = makeElement('div', `detail-item${wide ? ' detail-item-wide' : ''}`);
+      item.appendChild(makeElement('dt', '', label));
+      item.appendChild(makeElement('dd', '', value || 'Chưa cập nhật'));
+      list.appendChild(item);
+    }
+
+    function parseReportCoordinates(value) {
+      const coordinates = Array.isArray(value)
+        ? value
+        : typeof value === 'string'
+          ? value.split(',').map(part => part.trim())
+          : [];
+      if (coordinates.length !== 2 || coordinates.some(part => String(part).trim() === '')) return null;
+      const latitude = Number(coordinates[0]);
+      const longitude = Number(coordinates[1]);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+          latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return null;
+      }
+      return [latitude, longitude];
+    }
+
+    function clearDetailMap() {
+      if (detailMapInstance) {
+        detailMapInstance.remove();
+        detailMapInstance = null;
+      }
+      const mapContainer = document.getElementById('detailMap');
+      mapContainer.replaceChildren();
+      mapContainer.hidden = true;
+      const fallback = document.getElementById('detailMapFallback');
+      fallback.hidden = false;
+      fallback.textContent = 'Không có dữ liệu định vị GPS cho phiếu này';
+      const mapsLink = document.getElementById('googleMapsLink');
+      mapsLink.hidden = true;
+      mapsLink.removeAttribute('href');
+    }
+
+    function renderDetailMap(report) {
+      clearDetailMap();
+      const rawCoordinates = report.coordinates || report.locationCoords || report.location_coords;
+      if (!rawCoordinates) return;
+
+      const coordinates = parseReportCoordinates(rawCoordinates);
+      const fallback = document.getElementById('detailMapFallback');
+      const mapsLink = document.getElementById('googleMapsLink');
+      if (!coordinates) {
+        fallback.textContent = 'Dữ liệu tọa độ GPS của phiếu này không hợp lệ.';
+        return;
+      }
+
+      const coordinateText = coordinates.join(',');
+      mapsLink.href = `https://www.google.com/maps?q=${encodeURIComponent(coordinateText)}`;
+      mapsLink.hidden = false;
+
+      const mapContainer = document.getElementById('detailMap');
+      mapContainer.hidden = false;
+      fallback.hidden = true;
+      if (!window.L) {
+        console.error('Không thể tải Leaflet để hiển thị tọa độ phản ánh.');
+        fallback.hidden = false;
+        fallback.textContent = 'Không thể tải bản đồ. Bạn vẫn có thể mở vị trí trên Google Maps.';
+        return;
+      }
+
+      try {
+        detailMapInstance = L.map(mapContainer).setView(coordinates, 17);
+        const mapInstance = detailMapInstance;
+        const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19
+        });
+        tileLayer.on('tileerror', () => {
+          fallback.hidden = false;
+          fallback.textContent = 'Không tải được nền bản đồ. Bạn vẫn có thể mở vị trí trên Google Maps.';
+        });
+        tileLayer.addTo(detailMapInstance);
+        const markerIcon = L.divIcon({
+          className: 'gps-map-marker',
+          html: '<i class="fa-solid fa-location-dot" aria-hidden="true"></i>',
+          iconSize: [24, 30],
+          iconAnchor: [12, 30]
+        });
+        L.marker(coordinates, { icon: markerIcon }).addTo(detailMapInstance);
+        requestAnimationFrame(() => {
+          if (detailMapInstance === mapInstance) mapInstance.invalidateSize();
+        });
+      } catch (error) {
+        console.error('Không thể khởi tạo bản đồ vị trí phản ánh:', error);
+        if (detailMapInstance) {
+          detailMapInstance.remove();
+          detailMapInstance = null;
+        }
+        mapContainer.hidden = true;
+        fallback.hidden = false;
+        fallback.textContent = 'Không thể hiển thị bản đồ. Bạn vẫn có thể mở vị trí trên Google Maps.';
+      }
+    }
+
+    function openDetail(index) {
+      let reports;
+      try {
+        reports = readReports();
+      } catch (error) {
+        console.error('Không thể đọc chi tiết phản ánh:', error);
+        alert('Không thể đọc dữ liệu phản ánh.');
+        return;
+      }
+      const report = reports[index];
+      if (!report) return;
+
+      document.getElementById('detailTitle').textContent = `Phản ánh #${report.id || '—'}`;
+      document.getElementById('detailSubtitle').textContent = report.createdAt || 'Thời gian gửi chưa rõ';
+      const detailList = document.getElementById('detailList');
+      detailList.replaceChildren();
+      addDetailItem(detailList, 'Tiêu đề', report.title, true);
+      addDetailItem(detailList, 'Người phản ánh', report.reporter);
+      addDetailItem(detailList, 'Vị trí', report.location, true);
+      addDetailItem(detailList, 'Danh mục', report.category);
+      addDetailItem(detailList, 'Mức độ ưu tiên', report.priority);
+      addDetailItem(detailList, 'Trạng thái', report.status);
+      addDetailItem(detailList, 'Kỹ thuật viên', report.technician || 'Chưa phân công');
+      addDetailItem(detailList, 'Mô tả chi tiết', report.description, true);
+
+      const historyList = document.getElementById('historyList');
+      historyList.replaceChildren();
+      const history = Array.isArray(report.history) ? report.history : [];
+      if (!history.length) {
+        historyList.appendChild(makeElement(
+          'li',
+          '',
+          `Chưa có lịch sử thay đổi trước đây. Trạng thái hiện tại: ${report.status || 'Tiếp nhận'}.`
+        ));
+      } else {
+        [...history].reverse().forEach(entry => {
+          const item = makeElement('li');
+          item.appendChild(makeElement('strong', '', entry.status || 'Cập nhật trạng thái'));
+          item.appendChild(makeElement('span', 'history-date', formatTimestamp(entry.at)));
+          if (entry.note) item.appendChild(makeElement('div', '', entry.note));
+          historyList.appendChild(item);
+        });
+      }
+
+      const detailImages = document.getElementById('detailImages');
+      detailImages.replaceChildren();
+      const images = Array.isArray(report.images) ? report.images : [];
+      if (!images.length) {
+        detailImages.appendChild(makeElement('span', '', 'Không có ảnh minh chứng.'));
+      } else {
+        images.forEach((source, imageIndex) => {
+          const image = makeElement('img', 'detail-image');
+          image.src = source;
+          image.alt = `Ảnh minh chứng ${imageIndex + 1}`;
+          image.dataset.openImage = source;
+          detailImages.appendChild(image);
+        });
+      }
+
+      document.getElementById('detailBackdrop').classList.add('is-open');
+      renderDetailMap(report);
+      document.querySelector('[data-close-detail]').focus();
+    }
+
+    function closeDetail() {
+      document.getElementById('detailBackdrop').classList.remove('is-open');
+      clearDetailMap();
+    }
+
+    function showImageModal(source) {
+      const modal = document.getElementById('imgModal');
+      document.getElementById('modalTargetImg').src = source;
+      modal.style.display = 'flex';
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('imgModal');
+      modal.style.display = 'none';
+      document.getElementById('modalTargetImg').removeAttribute('src');
+    }
+
+    function appendStatusHistory(report, status, note) {
+      if (!Array.isArray(report.history)) report.history = [];
+      report.history.push({
+        status,
+        at: new Date().toISOString(),
+        note
+      });
+    }
+
+    function saveReport(index) {
+      const reports = readReports();
+      const report = reports[index];
+      const row = document.querySelector(`tr[data-index="${index}"]`);
+      if (!report || !row) return;
+
+      const previousStatus = report.status || 'Tiếp nhận';
+      const previousTechnician = report.technician || '';
+      const nextStatus = row.querySelector('[data-field="status"]').value;
+      report.category = row.querySelector('[data-field="category"]').value;
+      report.priority = row.querySelector('[data-field="priority"]').value;
+      report.technician = row.querySelector('[data-field="technician"]').value;
+      report.status = nextStatus;
+      if (previousStatus !== nextStatus) {
+        appendStatusHistory(report, nextStatus, 'Cập nhật bởi quản trị viên.');
+      }
+
+      if (saveReports(reports)) {
+        renderAdminTable();
+        if (report.technician && report.technician !== previousTechnician) {
+          showToast(`Đã phân công ${report.id || 'phản ánh'} cho ${report.technician}.`);
+        }
+      }
+    }
+
+    function deleteReport(index) {
+      if (!confirm('Bạn có chắc chắn muốn xóa phản ánh này?')) return;
+      const reports = readReports();
+      reports.splice(index, 1);
+      selectedIndexes.clear();
+      if (saveReports(reports)) renderAdminTable();
+    }
+
+    function bulkApprove() {
+      if (!selectedIndexes.size) return;
+      const reports = readReports();
+      let changed = 0;
+      selectedIndexes.forEach(index => {
+        const report = reports[index];
+        if (report && report.status === 'Tiếp nhận') {
+          report.status = 'Đang xử lý';
+          appendStatusHistory(report, 'Đang xử lý', 'Duyệt hàng loạt bởi quản trị viên.');
+          changed += 1;
+        }
+      });
+      if (!changed) {
+        alert('Các phản ánh đã chọn không còn ở trạng thái Tiếp nhận.');
+        return;
+      }
+      selectedIndexes.clear();
+      if (saveReports(reports)) renderAdminTable();
+    }
+
+    function bulkDelete() {
+      if (!selectedIndexes.size) return;
+      const indexes = [...selectedIndexes].sort((a, b) => b - a);
+      if (!confirm(`Bạn có chắc chắn muốn xóa ${indexes.length} phản ánh đã chọn?`)) return;
+      const reports = readReports();
+      indexes.forEach(index => reports.splice(index, 1));
+      selectedIndexes.clear();
+      if (saveReports(reports)) renderAdminTable();
+    }
+
+    document.getElementById('adminTableBody').addEventListener('change', event => {
+      const checkbox = event.target.closest('.row-select');
+      if (checkbox) {
+        const index = Number(checkbox.dataset.index);
+        if (checkbox.checked) selectedIndexes.add(index);
+        else selectedIndexes.delete(index);
+        const row = checkbox.closest('tr');
+        row.classList.toggle('is-selected', checkbox.checked);
+        updateSelectionControls();
+      }
+    });
+
+    document.getElementById('adminTableBody').addEventListener('click', event => {
+      const target = event.target.closest('button, img');
+      if (!target) return;
+      if (target.dataset.openDetail !== undefined) openDetail(Number(target.dataset.openDetail));
+      else if (target.dataset.openImage) showImageModal(target.dataset.openImage);
+      else if (target.dataset.saveReport !== undefined) saveReport(Number(target.dataset.saveReport));
+      else if (target.dataset.deleteReport !== undefined) deleteReport(Number(target.dataset.deleteReport));
+    });
+    document.getElementById('detailImages').addEventListener('click', event => {
+      const image = event.target.closest('img[data-open-image]');
+      if (image) showImageModal(image.dataset.openImage);
+    });
+
+    const buildingFilterPicker = document.getElementById('buildingFilterPicker');
+    const buildingFilterTrigger = document.getElementById('buildingFilterPickerButton');
+    const buildingFilterMenu = document.getElementById('buildingFilterMenu');
+    buildingFilterTrigger.addEventListener('click', () => {
+      if (buildingFilterPicker.classList.contains('is-open')) {
+        closeBuildingFilter(false);
+      } else {
+        openBuildingFilter();
+      }
+    });
+    buildingFilterTrigger.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openBuildingFilter();
+      } else if (event.key === 'Escape' && buildingFilterPicker.classList.contains('is-open')) {
+        event.preventDefault();
+        closeBuildingFilter(false);
+      }
+    });
+    buildingFilterMenu.addEventListener('keydown', event => {
+      const options = Array.from(buildingFilterMenu.querySelectorAll('[role="option"]'));
+      const currentIndex = options.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeBuildingFilter(true);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex = (currentIndex + direction + options.length) % options.length;
+        if (options[nextIndex]) options[nextIndex].focus();
+      } else if (event.key === 'Home' && options.length) {
+        event.preventDefault();
+        options[0].focus();
+      } else if (event.key === 'End' && options.length) {
+        event.preventDefault();
+        options[options.length - 1].focus();
+      } else if (event.key === 'Tab') {
+        closeBuildingFilter(false);
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!buildingFilterPicker.contains(event.target)) closeBuildingFilter(false);
+    });
+
+    ['searchInput', 'buildingFilter', 'categoryFilter', 'priorityFilter'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderAdminTable);
+    });
+
+    const initialSearch = new URLSearchParams(window.location.search).get('search');
+    if (initialSearch) document.getElementById('searchInput').value = initialSearch;
+
+    document.getElementById('selectVisible').addEventListener('change', event => {
+      visibleIndexes.forEach(index => {
+        if (event.target.checked) selectedIndexes.add(index);
+        else selectedIndexes.delete(index);
+      });
+      renderAdminTable();
+    });
+    document.getElementById('bulkApproveButton').addEventListener('click', bulkApprove);
+    document.getElementById('bulkDeleteButton').addEventListener('click', bulkDelete);
+    document.querySelector('[data-close-detail]').addEventListener('click', closeDetail);
+    document.getElementById('detailBackdrop').addEventListener('click', event => {
+      if (event.target.id === 'detailBackdrop') closeDetail();
+    });
+    document.querySelector('[data-close-image]').addEventListener('click', closeImageModal);
+    document.getElementById('imgModal').addEventListener('click', event => {
+      if (event.target.id === 'imgModal') closeImageModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeDetail();
+        closeImageModal();
+      }
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === STORAGE_KEY || event.key === 'tvu_csvc_reports') {
+        selectedIndexes.clear();
+        renderAdminTable();
+      }
+    });
+    populateFilter('buildingFilter', buildings);
+    document.addEventListener('DOMContentLoaded', renderAdminTable);
+  </script>
+  <!-- Đăng ký Service Worker để trình duyệt nhận diện ứng dụng PWA. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>

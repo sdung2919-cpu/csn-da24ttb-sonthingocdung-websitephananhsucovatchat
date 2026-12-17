@@ -10,18 +10,21 @@
   --yellow-badge: #f1b400;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; }
 body { background: var(--bg-body); color: #333; }
 
 .navbar {
-  background: var(--tvu-yellow);
+  background: #fff;
   padding: 12px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid #f1f5f9;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
-.navbar .brand { font-size: 22px; font-weight: bold; color: #000; display: flex; align-items: center; gap: 8px; }
+.navbar .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; color: #000; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.navbar .brand img { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; }
+.navbar .brand > span { flex-shrink: 0; color: #000; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .navbar .nav-links { display: flex; align-items: center; gap: 20px; }
 .navbar a { text-decoration: none; color: #000; font-weight: 600; font-size: 14px; }
 .user-badge { background: #000; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 11px; margin-left: 5px; }

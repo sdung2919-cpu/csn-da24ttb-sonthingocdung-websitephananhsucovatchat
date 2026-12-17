@@ -2,98 +2,580 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2FA4E7">
+  <!-- Khai báo manifest và chế độ cài đặt PWA cho iOS. -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
   <title>Đăng ký tài khoản | CSVC - TVU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --tvu-yellow: #FFE500;
+      --ink: #172033;
+      --muted: #687386;
+    }
+    * { box-sizing: border-box; font-family: inherit; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #f3f4f6;
+      color: var(--ink);
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .register-layout {
+      display: grid;
+      min-height: 100vh;
+      grid-template-columns: minmax(0, 1.08fr) minmax(440px, .92fr);
+    }
+    .visual-panel {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: clamp(26px, 4vw, 56px);
+      isolation: isolate;
+      background: #101a2d;
+      color: #fff;
+    }
+    .visual-background {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .visual-brand {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .visual-logo {
+      width: 78px;
+      height: 52px;
+      flex: 0 0 78px;
+      object-fit: contain;
+    }
+    .visual-brand-copy { display: grid; gap: 3px; }
+    .visual-brand-copy strong { font-size: 15px; letter-spacing: .02em; }
+    .visual-brand-copy small { color: rgba(255,255,255,.76); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+    .visual-content {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: auto 0;
+      padding: 70px 0;
+    }
+    .visual-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 17px;
+      color: #fff2a1;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .visual-eyebrow::before { width: 23px; height: 2px; background: var(--tvu-yellow); content: ""; }
+    .visual-content h1 {
+      margin: 0;
+      font-size: clamp(34px, 4.5vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .visual-content h1 span { color: var(--tvu-yellow); }
+    .visual-content > p:not(.visual-eyebrow) {
+      max-width: 470px;
+      margin: 18px 0 0;
+      color: rgba(255,255,255,.82);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .visual-points { display: grid; gap: 12px; margin-top: 30px; }
+    .visual-point {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: rgba(255,255,255,.9);
+      font-size: 11px;
+    }
+    .visual-point i { width: 17px; color: var(--tvu-yellow); text-align: center; }
+    .visual-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: rgba(255,255,255,.7);
+      font-size: 10px;
+    }
+    .visual-footer a { color: #fff; text-decoration: none; }
+    .visual-footer a:hover { color: var(--tvu-yellow); }
+    .register-panel {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 32px clamp(22px, 5vw, 72px);
+      background:
+        radial-gradient(circle at 90% 8%, rgba(255,229,0,.13), transparent 28%),
+        #f7f8fa;
+    }
+    .register-card {
+      width: min(100%, 470px);
+      padding: clamp(25px, 3.2vw, 38px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 17px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 24px 70px rgba(29,41,57,.11);
+    }
+    .mobile-brand { display: none; }
+    .form-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+    }
+    .secure-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border: 1px solid rgba(187, 247, 208, 0.70);
+      border-radius: 9999px;
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+    }
+    .secure-label i { color: #15803d; font-size: 10px; }
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .home-link:hover { background: #f8fafc; color: #2A85D8; }
+    .card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .heading-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      place-items: center;
+      border: 1px solid #f0df65;
+      border-radius: 13px;
+      background: #fff9ce;
+      color: #715f00;
+      font-size: 17px;
+    }
+    .card-heading .register-heading { margin: 0; line-height: 1.2; }
+    .register-heading { font-size: 23px; letter-spacing: -.03em; }
+    .register-subtitle { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; }
+    .register-form { display: grid; gap: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { min-width: 0; }
+    .form-label {
+      display: block;
+      margin: 0 0 7px;
+      color: #374151;
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .input-shell {
+      display: flex;
+      min-height: 45px;
+      align-items: center;
+      border: 1px solid #dce1e8;
+      border-radius: 8px;
+      background: #fff;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .input-shell:focus-within {
+      border-color: #b89a00;
+      box-shadow: 0 0 0 4px rgba(255,229,0,.23);
+    }
+    .input-icon {
+      width: 39px;
+      flex: 0 0 39px;
+      color: #8a93a1;
+      text-align: center;
+      font-size: 12px;
+    }
+    .input-shell input, .input-shell select {
+      width: 100%;
+      min-width: 0;
+      height: 43px;
+      padding: 0 10px 0 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #172033;
+      font: inherit;
+      font-size: 11px;
+    }
+    .input-shell input::placeholder { color: #a0a8b5; }
+    .input-shell select { cursor: pointer; }
+    .password-toggle {
+      display: grid;
+      width: 38px;
+      height: 40px;
+      flex: 0 0 38px;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      color: #778194;
+      cursor: pointer;
+    }
+    .password-toggle:hover { color: #252f40; }
+    .register-message {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .register-message.is-visible { display: block; }
+    .register-message.is-error { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+    .register-message.is-success { border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }
+    .btn-register {
+      display: flex;
+      width: 100%;
+      min-height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 2px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--tvu-yellow);
+      color: #161616;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+    .btn-register:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #f0d600;
+      box-shadow: 0 7px 16px rgba(183,156,0,.2);
+    }
+    .btn-register:disabled { cursor: wait; opacity: .68; }
+    .register-prompt {
+      margin: 19px 0 0;
+      color: #788294;
+      font-size: 10px;
+      text-align: center;
+    }
+    .register-prompt a { color: #635400; font-weight: 800; text-decoration: none; }
+    .register-prompt a:hover { text-decoration: underline; }
+    .form-note {
+      margin: 13px 0 0;
+      color: #9aa2ae;
+      font-size: 9px;
+      line-height: 1.55;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .register-layout { grid-template-columns: minmax(0,.9fr) minmax(400px,1.1fr); }
+      .visual-panel { padding: 28px; }
+      .visual-content h1 { font-size: clamp(32px,5vw,45px); }
+    }
+    @media (max-width: 700px) {
+      .register-layout { display: block; min-height: 100vh; }
+      .visual-panel { display: none; }
+      .register-panel {
+        position: relative;
+        isolation: isolate;
+        min-height: 100vh;
+        padding: 22px 16px;
+        background: #0c182a;
+      }
+      .register-panel::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background:
+          linear-gradient(to right, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35)),
+          url("images/tvu-campus-sharp.jpg") center / cover fixed;
+        content: "";
+      }
+      .register-card {
+        position: relative;
+        padding: 25px clamp(20px,7vw,34px);
+        border-color: rgba(255,255,255,.72);
+        background: rgba(255,255,255,.94);
+      }
+      .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 21px;
+        color: #172033;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .mobile-brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    }
+    @media (max-width: 390px) {
+      .form-row { grid-template-columns: 1fr; gap: 14px; }
+      .register-heading { font-size: 21px; }
+      .form-topline { margin-bottom: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="css/tvu-theme.css">
+  <link rel="stylesheet" href="css/auth-pages.css">
 </head>
-<body style="background: rgba(0,0,0,0.4);">
-  <div class="center-box">
-    <div class="login-card" style="width: 480px;">
-      <div style="background: var(--tvu-yellow); width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-        <i class="fa-solid fa-user-plus" style="font-size: 28px;"></i>
+<body>
+  <main class="register-layout">
+    <section class="visual-panel" aria-label="Giới thiệu hệ thống TVU">
+      <img class="visual-background" src="images/tvu-campus-sharp.jpg" alt="" aria-hidden="true">
+      <a class="visual-brand" href="index.html">
+        <img class="visual-logo" src="images/tvu-csvc-logo.png" alt="Logo phản ánh sự cố CSVC - TVU">
+        <span class="visual-brand-copy"><strong>CSVC - TVU</strong><small>ĐẠI HỌC TRÀ VINH</small></span>
+      </a>
+      <div class="visual-content">
+        <h1>Cùng xây dựng môi trường học tập tốt hơn</h1>
+        <p>Kênh tiếp nhận và theo dõi phản ánh cơ sở vật chất dành cho thành viên Trường Đại học Trà Vinh.</p>
+        <div class="visual-points">
+          <div class="visual-point"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Gửi phản ánh cơ sở vật chất thuận tiện</span></div>
+          <div class="visual-point"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Theo dõi tiến độ xử lý minh bạch</span></div>
+          <div class="visual-point"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Góp phần nâng cao môi trường học tập</span></div>
+        </div>
       </div>
-      <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
-      <p style="font-size: 13px; color: #666; margin-top: 4px;">Dành cho Sinh viên và Giảng viên trường</p>
-      <div class="slogan-pill">“Tận tâm - Minh bạch - Thân thiện - Sáng tạo”</div>
+    </section>
 
-      <form id="registerForm" style="text-align: left;">
-        <div class="form-group">
-          <label>Họ và tên <span class="required">*</span></label>
-          <input type="text" id="fullname" class="form-control" placeholder="Ví dụ: Sơn Thị Ngọc Dung" required>
+    <section class="register-panel" aria-label="Tạo tài khoản mới">
+      <div class="register-card">
+        <div class="form-topline">
+          <span class="secure-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> CỔNG THÔNG TIN AN TOÀN</span>
+          <a class="home-link" href="index.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Về trang chủ</a>
         </div>
-        <div class="form-row">
+        <div class="card-heading">
+          <div class="heading-icon auth-heading-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+          <h1 class="register-heading" id="registerTitle">Tạo tài khoản</h1>
+        </div>
+        <p class="register-subtitle">Đăng ký tài khoản để gửi và theo dõi phản ánh CSVC.</p>
+
+        <form class="register-form" id="registerForm">
           <div class="form-group">
-            <label>Mã số (MSSV/Mã CB) <span class="required">*</span></label>
-            <input type="text" id="user_code" class="form-control" placeholder="Ví dụ: DA24TTB" required>
+            <label class="form-label" for="fullname">Họ và tên đầy đủ</label>
+            <div class="input-shell">
+              <span class="input-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+              <input type="text" id="fullname" placeholder="Ví dụ: Sơn Thị Ngọc Dung" autocomplete="name" required>
+            </div>
           </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" id="userCodeLabel" for="user_code">Mã số sinh viên (MSSV)</label>
+              <div class="input-shell">
+                <span class="input-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
+                <input type="text" id="user_code" placeholder="Nhập mã số" autocomplete="username" required>
+              </div>
+            </div>
+            <div class="form-group role-group">
+              <span class="form-label" id="roleLabel">Vai trò đăng ký</span>
+              <div class="role-segment" id="roleSegment" data-selected="student" role="group" aria-labelledby="roleLabel">
+                <button class="role-option is-selected" type="button" data-role-option="student" aria-pressed="true">Sinh viên</button>
+                <button class="role-option" type="button" data-role-option="lecturer" aria-pressed="false">Giảng viên - Cán bộ</button>
+              </div>
+              <input id="role" name="role" type="hidden" value="student">
+            </div>
+          </div>
+
           <div class="form-group">
-            <label>Vai trò <span class="required">*</span></label>
-            <select id="role" class="form-control" required>
-              <option value="student">Sinh viên</option>
-              <option value="lecturer">Giảng viên</option>
-            </select>
+            <label class="form-label" for="password">Mật khẩu</label>
+            <div class="input-shell">
+              <span class="input-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+              <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" minlength="6" required>
+              <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Hiện mật khẩu" aria-pressed="false">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="form-group">
-          <label>Email nhà trường (@st.tvu.edu.vn / @tvu.edu.vn) <span class="required">*</span></label>
-          <input type="email" id="email" class="form-control" placeholder="dungda24ttb@st.tvu.edu.vn" required>
-        </div>
-        <div class="form-group">
-          <label>Số điện thoại liên hệ</label>
-          <input type="tel" id="phone" class="form-control" placeholder="0901234567">
-        </div>
-        <div class="form-group">
-          <label>Mật khẩu <span class="required">*</span></label>
-          <input type="password" id="password" class="form-control" placeholder="Nhập mật khẩu..." required>
-        </div>
-        <button type="submit" class="btn-yellow" style="margin-top: 15px;">
-          <i class="fa-solid fa-check"></i> Tạo tài khoản
-        </button>
-      </form>
-      <p style="margin-top: 16px; font-size: 13px;">
-        Đã có tài khoản? <a href="login.html" style="color: #000; font-weight: bold;">Đăng nhập ngay</a>
-      </p>
-    </div>
-  </div>
-<script src="js/api.js"></script>
+
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Xác nhận mật khẩu</label>
+            <div class="input-shell">
+              <span class="input-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+              <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" required>
+              <button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Hiện mật khẩu" aria-pressed="false">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="register-message" id="registerMessage" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn-register" id="registerButton">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Đăng ký tài khoản
+          </button>
+        </form>
+
+        <p class="register-prompt">Đã có tài khoản? <a href="login.html">Đăng nhập ngay</a></p>
+      </div>
+    </section>
+  </main>
+
   <script>
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const payload = {
+    const USERS_KEY = 'tvu_users';
+    const roleInput = document.getElementById('role');
+    const roleSegment = document.getElementById('roleSegment');
+    const roleOptions = document.querySelectorAll('[data-role-option]');
+
+    function syncRoleOptions(role) {
+      roleSegment.dataset.selected = role;
+      roleOptions.forEach(button => {
+        const selected = button.dataset.roleOption === role;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
+
+    function showRegisterMessage(message, type) {
+      const messageElement = document.getElementById('registerMessage');
+      messageElement.textContent = message;
+      messageElement.className = `register-message is-visible is-${type}`;
+    }
+
+    async function hashPassword(password) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Trình duyệt không hỗ trợ xác thực an toàn. Hãy mở hệ thống qua máy chủ localhost.');
+      }
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    function readRegisteredUsers() {
+      const storedUsers = localStorage.getItem(USERS_KEY);
+      if (!storedUsers) return [];
+      const users = JSON.parse(storedUsers);
+      if (!Array.isArray(users)) throw new Error('Danh sách tài khoản trong trình duyệt không hợp lệ.');
+      return users;
+    }
+
+    roleInput.addEventListener('change', event => {
+      const label = event.target.value === 'lecturer' ? 'Mã giảng viên (MGV)' : 'Mã số sinh viên (MSSV)';
+      document.getElementById('userCodeLabel').textContent = label;
+      syncRoleOptions(event.target.value);
+    });
+
+    roleOptions.forEach(button => {
+      button.addEventListener('click', () => {
+        roleInput.value = button.dataset.roleOption;
+        roleInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-password]').forEach(button => {
+      button.addEventListener('click', () => {
+        const passwordInput = document.getElementById(button.dataset.togglePassword);
+        const showPassword = passwordInput.type === 'password';
+        passwordInput.type = showPassword ? 'text' : 'password';
+        button.setAttribute('aria-label', showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        button.setAttribute('aria-pressed', String(showPassword));
+        button.querySelector('i').className = `fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`;
+      });
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (password !== confirmPassword) {
+        showRegisterMessage('Mật khẩu xác nhận chưa khớp.', 'error');
+        document.getElementById('confirmPassword').focus();
+        return;
+      }
+
+      const account = {
         fullname: document.getElementById('fullname').value.trim(),
         user_code: document.getElementById('user_code').value.trim(),
         role: document.getElementById('role').value,
-        email: document.getElementById('email').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        password: document.getElementById('password').value
+        passwordHash: ''
       };
+      const button = document.getElementById('registerButton');
 
+      if (!account.fullname || !account.user_code) {
+        showRegisterMessage('Vui lòng nhập đầy đủ họ tên và mã định danh.', 'error');
+        return;
+      }
+
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang tạo tài khoản...';
       try {
-        // Gửi dữ liệu đến API Đăng ký
-        const res = await API.post('/api/auth/register', payload);
-        
-        if (res.success) {
-          alert('Tạo tài khoản thành công! Đang chuyển hướng vào hệ thống...');
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('user', JSON.stringify(res.user));
-          
-          if (res.user.role === 'admin') {
-            window.location.href = 'admin/reports.html';
-          } else if (res.user.role === 'technician') {
-            window.location.href = 'technician/dashboard.html';
-          } else {
-            window.location.href = 'student/create-report.html';
-          }
-        } else {
-          alert(res.message);
+        const users = readRegisteredUsers();
+        if (users.some(user =>
+          String(user.user_code || '').toLocaleLowerCase('vi') === account.user_code.toLocaleLowerCase('vi')
+        )) {
+          showRegisterMessage('Mã định danh này đã được đăng ký.', 'error');
+          document.getElementById('user_code').focus();
+          return;
         }
+
+        account.passwordHash = await hashPassword(password);
+        users.push(account);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        showRegisterMessage('Đăng ký thành công. Đang chuyển đến trang đăng nhập...', 'success');
+        form.reset();
+        document.getElementById('userCodeLabel').textContent = 'Mã số sinh viên (MSSV)';
+        syncRoleOptions(roleInput.value);
+        window.setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 900);
       } catch (error) {
-        console.error('Lỗi kết nối:', error);
-        alert('Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại server!');
+        console.error('Không thể đăng ký tài khoản:', error);
+        showRegisterMessage(error.message || 'Không thể lưu tài khoản vào trình duyệt.', 'error');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-user-plus" aria-hidden="true"></i> Đăng ký tài khoản';
       }
     });
   </script>
+  <!-- Đăng ký Service Worker để trình duyệt nhận diện ứng dụng PWA. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
-  

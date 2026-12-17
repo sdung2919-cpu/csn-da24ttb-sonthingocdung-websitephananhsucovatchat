@@ -1,11 +1,15 @@
 const db = require('../config/db');
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const {
+  clearSessionCookie,
+  createSessionToken,
+  setSessionCookie
+} = require('../utils/auth');
 
 // 1. CHỨC NĂNG ĐĂNG KÝ TÀI KHOẢN
 exports.register = async (req, res) => {
   try {
-    const { fullname, user_code, email, phone, role, password } = req.body;
+    const { fullname, user_code, email, phone, password, role } = req.body;
 
     // Kiểm tra dữ liệu bắt buộc
     if (!fullname || !user_code || !password) {
@@ -40,7 +44,7 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Lưu vào bảng users trong MySQL
-    const assignedRole = role || 'student';
+    const assignedRole = ['student', 'lecturer'].includes(role) ? role : 'student';
     const [insertResult] = await db.query(
       'INSERT INTO users (user_code, fullname, email, phone, password, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [user_code, fullname, email || null, phone || null, hashedPassword, assignedRole, 'active']
@@ -48,25 +52,22 @@ exports.register = async (req, res) => {
 
     const newUserId = insertResult.insertId;
 
-    // Tạo phiên đăng nhập (JWT token)
-    const token = jwt.sign(
-      { id: newUserId, user_code, fullname, role: assignedRole },
-      process.env.JWT_SECRET || 'tvu_csvc_secure_secret_key_2026',
-      { expiresIn: '24h' }
-    );
+    const user = { id: newUserId, user_code, fullname, role: assignedRole };
+    setSessionCookie(res, createSessionToken(user));
 
     return res.status(201).json({
       success: true,
       message: 'Đăng ký tài khoản thành công!',
-      token,
-      user: { id: newUserId, user_code, fullname, role: assignedRole }
+      user
     });
 
   } catch (err) {
     console.error('Lỗi khi đăng ký:', err);
     return res.status(500).json({ 
       success: false, 
-      message: 'Lỗi cơ sở dữ liệu: ' + (err.sqlMessage || err.message) 
+      message: String(err.message || '').includes('JWT_SECRET')
+        ? 'Máy chủ chưa được cấu hình xác thực an toàn.'
+        : 'Không thể tạo tài khoản lúc này.'
     });
   }
 };
@@ -74,48 +75,51 @@ exports.register = async (req, res) => {
 // 2. CHỨC NĂNG ĐĂNG NHẬP
 exports.login = async (req, res) => {
   try {
-    const { user_code, password, role, fullname } = req.body;
+    const { user_code, password, role } = req.body;
 
-    if (!user_code) {
-      return res.status(400).json({ success: false, message: 'Vui lòng cung cấp mã số!' });
+    if (typeof user_code !== 'string' || !user_code.trim() ||
+        typeof password !== 'string' || !password) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập mã tài khoản và mật khẩu.' });
     }
 
-    const [users] = await db.query('SELECT * FROM users WHERE user_code = ?', [user_code]);
-    let user;
-
-    if (users.length === 0) {
-      // Tự động tạo nhanh tài khoản cho đăng nhập mẫu nếu chưa có
-      const assignedRole = role || 'student';
-      const displayName = fullname || user_code;
-      const salt = await bcrypt.genSalt(10);
-      const defaultHash = await bcrypt.hash('123456', salt);
-
-      const [insertRes] = await db.query(
-        'INSERT INTO users (user_code, fullname, password, role, status) VALUES (?, ?, ?, ?, ?)',
-        [user_code, displayName, defaultHash, assignedRole, 'active']
-      );
-      user = { id: insertRes.insertId, user_code, fullname: displayName, role: assignedRole };
-    } else {
-      user = users[0];
-    }
-
-    const token = jwt.sign(
-      { id: user.id, user_code: user.user_code, fullname: user.fullname, role: user.role },
-      process.env.JWT_SECRET || 'tvu_csvc_secure_secret_key_2026',
-      { expiresIn: '24h' }
+    const [users] = await db.query(
+      'SELECT id, user_code, fullname, password, role, status FROM users WHERE user_code = ? LIMIT 1',
+      [user_code]
     );
+    const user = users[0];
+    if (!user || user.status !== 'active' || (role && user.role !== role)) {
+      return res.status(401).json({ success: false, message: 'Tài khoản hoặc mật khẩu không chính xác.' });
+    }
+    const passwordMatches = await bcrypt.compare(password, user.password);
+    if (!passwordMatches) {
+      return res.status(401).json({ success: false, message: 'Tài khoản hoặc mật khẩu không chính xác.' });
+    }
+
+    const sessionUser = {
+      id: user.id,
+      user_code: user.user_code,
+      fullname: user.fullname,
+      role: user.role
+    };
+    setSessionCookie(res, createSessionToken(sessionUser));
 
     return res.json({
       success: true,
       message: 'Đăng nhập thành công!',
-      token,
-      user: { id: user.id, user_code: user.user_code, fullname: user.fullname, role: user.role }
+      user: sessionUser
     });
   } catch (err) {
     console.error('Lỗi khi đăng nhập:', err);
     return res.status(500).json({ 
       success: false, 
-      message: 'Lỗi đăng nhập hệ thống: ' + (err.sqlMessage || err.message) 
+      message: String(err.message || '').includes('JWT_SECRET')
+        ? 'Máy chủ chưa được cấu hình xác thực an toàn.'
+        : 'Không thể đăng nhập lúc này.'
     });
   }
+};
+
+exports.logout = (req, res) => {
+  clearSessionCookie(res);
+  res.json({ success: true, message: 'Đã đăng xuất.' });
 };

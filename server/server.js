@@ -8,9 +8,11 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+// Cho phép trình duyệt truy cập và hiển thị ảnh trong thư mục uploads
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/admin', require('./middleware/authMiddleware').verifyAdminPage);
 app.use(express.static(path.join(__dirname, '../client')));
 
 // Mount API routes

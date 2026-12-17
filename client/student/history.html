@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1E88E5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
+  <title>Lịch sử phản ánh của tôi | CSVC - TVU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/tvu-theme.css">
+  <style>
+    :root {
+      --tvu-font-sans: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+      --history-blue: #1e88e5;
+      --history-navy: #0d47a1;
+      --history-page: #f4f7fa;
+      --history-text: #172033;
+      --history-muted: #64748b;
+      --history-border: #e5eaf0;
+    }
+    * { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; }
+    body {
+      background: var(--history-page) !important;
+      color: var(--history-text);
+      font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .history-main { min-height: calc(100vh - 64px); }
+    .history-card {
+      border: 1px solid var(--history-border);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, .045);
+    }
+    .history-stat {
+      min-height: 116px;
+      text-align: left;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .history-stat:hover { transform: translateY(-2px); }
+    .history-stat[aria-pressed="true"] {
+      border-color: var(--history-navy);
+      box-shadow: 0 0 0 2px rgba(13, 71, 161, .1), 0 5px 20px rgba(15, 23, 42, .045);
+    }
+    .history-stat-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border-radius: 12px;
+    }
+    .stat-total-icon { background: #eaf3ff; color: var(--history-navy); }
+    .stat-received-icon { background: #fff7db; color: #b77900; }
+    .stat-processing-icon { background: #e7f2ff; color: var(--history-blue); }
+    .stat-completed-icon { background: #e7f7ed; color: #15803d; }
+    .history-search:focus {
+      border-color: var(--history-blue);
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, .12);
+      outline: none;
+    }
+    .filter-pill[aria-pressed="true"] {
+      border-color: var(--history-navy);
+      background: var(--history-navy);
+      color: #fff;
+    }
+    .history-report-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .history-report-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .09); }
+    .report-thumbnail {
+      width: 100%;
+      height: 176px;
+      object-fit: cover;
+      background: #f1f5f9;
+    }
+    .report-thumbnail-empty {
+      display: flex;
+      width: 100%;
+      height: 176px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #eff6ff;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .report-thumbnail-empty i {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .75);
+      color: var(--history-blue);
+      font-size: 19px;
+    }
+    .report-thumbnail-empty.category-electric { background: #fff8df; color: #946200; }
+    .report-thumbnail-empty.category-electric i { color: #d39200; }
+    .report-thumbnail-empty.category-water { background: #e8f8ff; color: #17668a; }
+    .report-thumbnail-empty.category-water i { color: #1688b5; }
+    .report-thumbnail-empty.category-it { background: #eaf3ff; color: #155e9b; }
+    .report-thumbnail-empty.category-it i { color: #1e88e5; }
+    .report-thumbnail-empty.category-furniture { background: #f3edff; color: #6546a5; }
+    .report-thumbnail-empty.category-furniture i { color: #7956bd; }
+    .status-badge, .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .status-received { background: #fff7db; color: #a16207; }
+    .status-processing { background: #e7f2ff; color: #1565c0; }
+    .status-completed { background: #e7f7ed; color: #15803d; }
+    .status-unknown { background: #f1f5f9; color: #475569; }
+    .priority-urgent { background: #fee2e2; color: #b91c1c; }
+    .priority-normal { background: #f1f5f9; color: #64748b; }
+    .category-badge { background: #eaf3ff; color: #155e9b; }
+    .report-dialog {
+      width: min(720px, calc(100% - 24px));
+      max-width: 720px;
+      max-height: min(90vh, 900px);
+      margin: auto;
+      overflow: auto;
+      border: 0;
+      border-radius: 20px;
+      padding: 0;
+      color: var(--history-text);
+      box-shadow: 0 24px 80px rgba(15, 23, 42, .24);
+    }
+    .report-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(3px); }
+    .detail-image { width: 100%; height: 180px; border-radius: 12px; object-fit: cover; background: #f1f5f9; }
+    .progress-step { position: relative; flex: 1; text-align: center; }
+    .progress-step:not(:last-child)::after {
+      position: absolute;
+      top: 11px;
+      left: calc(50% + 15px);
+      width: calc(100% - 30px);
+      height: 2px;
+      background: #e2e8f0;
+      content: "";
+    }
+    .progress-step.is-done:not(:last-child)::after { background: #86c99b; }
+    .progress-dot {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 7px;
+      place-items: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+      background: #fff;
+      color: #94a3b8;
+      font-size: 10px;
+    }
+    .progress-step.is-done .progress-dot { border-color: #22a35a; background: #22a35a; color: #fff; }
+    .progress-step.is-current .progress-dot { border-color: var(--history-blue); box-shadow: 0 0 0 4px #dbeafe; }
+    @media (max-width: 520px) {
+      .report-dialog { width: calc(100% - 16px); border-radius: 16px; }
+      .detail-image { height: 130px; }
+      .progress-step-label { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header sticky top-0 z-40 border-b shadow-md">
+    <nav class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4" aria-label="Điều hướng chính">
+      <a href="../index.html" class="flex min-w-0 items-center gap-2.5 text-[#172033] no-underline sm:gap-3">
+        <img class="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12" src="../images/tvu-csvc-logo.png" alt="Logo phản ánh sự cố CSVC - TVU">
+        <span class="whitespace-nowrap text-sm font-extrabold tracking-tight sm:text-base">
+          <span class="text-[#000000]">CSVC -</span> <span class="text-[#000000]">TVU</span>
+        </span>
+      </a>
+      <div class="flex shrink-0 items-center gap-2 sm:gap-4">
+        <a href="../index.html" class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-gray-500 no-underline transition-colors hover:text-[#172033] sm:gap-2 sm:text-sm">
+          <i class="fa-solid fa-house text-[11px]" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Về trang chủ</span>
+        </a>
+        <a href="create-report.html" class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-gray-500 no-underline transition-colors hover:text-[#172033] sm:gap-2 sm:text-sm" aria-label="Gửi phản ánh mới" title="Gửi phản ánh mới">
+          <i class="fa-solid fa-plus text-[11px]" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Gửi phản ánh mới</span>
+        </a>
+        <span class="h-7 w-px bg-white/40" aria-hidden="true"></span>
+        <div class="flex min-w-0 items-center gap-2" aria-label="Sinh viên đang đăng nhập">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20 text-white sm:h-9 sm:w-9" aria-hidden="true">
+            <i class="fa-solid fa-user text-sm"></i>
+          </span>
+          <span class="max-w-24 truncate text-[11px] font-semibold uppercase text-white sm:max-w-40 sm:text-sm" id="navUserName"></span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="history-main mx-auto w-full max-w-6xl px-4 py-7 sm:py-10">
+    <section class="mb-7 flex flex-col gap-5 sm:mb-8" aria-labelledby="pageTitle">
+      <div>
+        <h1 id="pageTitle" class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Lịch sử phản ánh sự cố của tôi</h1>
+        <p class="mt-2 text-sm text-slate-500">Xin chào <strong id="welcomeUser" class="font-semibold text-slate-700">bạn</strong>, theo dõi tình trạng các phản ánh bạn đã gửi.</p>
+      </div>
+    </section>
+
+    <p id="loadError" class="mb-5 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"></p>
+
+    <section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Thống kê và lọc phản ánh">
+      <button class="history-card history-stat flex w-full items-center justify-between gap-2 rounded-2xl p-4 sm:p-5" type="button" data-filter="all" aria-pressed="true">
+        <span><span class="block text-xs font-semibold leading-5 text-slate-600 sm:text-sm">Tổng phiếu đã gửi</span><strong id="statTotal" class="mt-2 block text-2xl font-extrabold text-[#0d47a1] sm:text-3xl">0</strong></span>
+        <span class="history-stat-icon stat-total-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
+      </button>
+      <button class="history-card history-stat flex w-full items-center justify-between gap-2 rounded-2xl p-4 sm:p-5" type="button" data-filter="received" aria-pressed="false">
+        <span><span class="block text-xs font-semibold leading-5 text-slate-600 sm:text-sm">Tiếp nhận / Chờ duyệt</span><strong id="statReceived" class="mt-2 block text-2xl font-extrabold text-amber-600 sm:text-3xl">0</strong></span>
+        <span class="history-stat-icon stat-received-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+      </button>
+      <button class="history-card history-stat flex w-full items-center justify-between gap-2 rounded-2xl p-4 sm:p-5" type="button" data-filter="processing" aria-pressed="false">
+        <span><span class="block text-xs font-semibold leading-5 text-slate-600 sm:text-sm">Đang xử lý</span><strong id="statProcessing" class="mt-2 block text-2xl font-extrabold text-[#1e88e5] sm:text-3xl">0</strong></span>
+        <span class="history-stat-icon stat-processing-icon" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></span>
+      </button>
+      <button class="history-card history-stat flex w-full items-center justify-between gap-2 rounded-2xl p-4 sm:p-5" type="button" data-filter="completed" aria-pressed="false">
+        <span><span class="block text-xs font-semibold leading-5 text-slate-600 sm:text-sm">Hoàn thành</span><strong id="statCompleted" class="mt-2 block text-2xl font-extrabold text-green-700 sm:text-3xl">0</strong></span>
+        <span class="history-stat-icon stat-completed-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+      </button>
+    </section>
+
+    <section class="history-card mb-5 p-4 sm:p-5" aria-label="Tìm kiếm và lọc phản ánh">
+      <label class="sr-only" for="reportSearch">Tìm theo tiêu đề, mã phiếu hoặc phòng</label>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+        <input id="reportSearch" class="history-search w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 transition" type="search" placeholder="Tìm tiêu đề, mã phiếu hoặc số phòng..." autocomplete="off">
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Lọc theo trạng thái">
+        <button class="filter-pill rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-300" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+        <button class="filter-pill rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-300" type="button" data-filter="received" aria-pressed="false">Tiếp nhận</button>
+        <button class="filter-pill rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-300" type="button" data-filter="processing" aria-pressed="false">Đang xử lý</button>
+        <button class="filter-pill rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-300" type="button" data-filter="completed" aria-pressed="false">Hoàn thành</button>
+      </div>
+    </section>
+
+    <section id="reportGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Danh sách phản ánh"></section>
+    <section id="emptyState" class="history-card px-5 py-12 text-center sm:px-8" hidden>
+      <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-blue-50 text-2xl text-[#1e88e5]" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span>
+      <h2 id="emptyTitle" class="mt-5 text-lg font-bold text-slate-800">Bạn chưa gửi phản ánh nào</h2>
+      <p id="emptyMessage" class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Hãy gửi phản ánh đầu tiên để nhà trường kịp thời hỗ trợ bạn.</p>
+      <a href="create-report.html" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1e88e5] px-5 py-3 text-sm font-bold text-white no-underline transition hover:bg-[#0d47a1]">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Gửi phản ánh mới
+      </a>
+    </section>
+  </main>
+
+  <dialog id="reportDialog" class="report-dialog" aria-labelledby="detailTitle">
+    <div class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+      <div class="min-w-0">
+        <p id="detailCode" class="text-xs font-bold tracking-wide text-[#1e88e5]"></p>
+        <h2 id="detailTitle" class="mt-1 text-lg font-extrabold leading-snug text-slate-900 sm:text-xl"></h2>
+      </div>
+      <button id="closeDialog" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200" type="button" aria-label="Đóng chi tiết">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="space-y-6 px-5 py-5 sm:px-7 sm:py-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="detailStatus" class="status-badge"></span>
+        <span id="detailPriority" class="priority-badge"></span>
+      </div>
+      <section>
+        <h3 class="text-sm font-bold text-slate-800">Tiến độ xử lý</h3>
+        <div id="progressTrack" class="mt-4 flex"></div>
+      </section>
+      <section class="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+        <div><p class="text-xs font-medium text-slate-400">Khu vực / Phòng</p><p id="detailLocation" class="mt-1 font-semibold text-slate-700"></p></div>
+        <div><p class="text-xs font-medium text-slate-400">Thời gian gửi</p><p id="detailTime" class="mt-1 font-semibold text-slate-700"></p></div>
+        <div class="sm:col-span-2"><p class="text-xs font-medium text-slate-400">Kỹ thuật viên phụ trách</p><p id="detailTechnician" class="mt-1 font-semibold text-slate-700"></p></div>
+      </section>
+      <section>
+        <h3 class="text-sm font-bold text-slate-800">Mô tả chi tiết</h3>
+        <p id="detailDescription" class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600"></p>
+      </section>
+      <section id="detailImagesSection" hidden>
+        <h3 class="text-sm font-bold text-slate-800">Ảnh hiện trường <span id="detailImageCount" class="font-medium text-slate-400"></span></h3>
+        <div id="detailImages" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+      </section>
+      <section id="detailCoordinatesSection" class="rounded-xl border border-slate-100 p-4" hidden>
+        <h3 class="text-sm font-bold text-slate-800">Vị trí GPS</h3>
+        <p id="detailCoordinates" class="mt-1 text-sm text-slate-500"></p>
+        <a id="mapsLink" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#1565c0] hover:underline" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Mở vị trí trên Google Maps
+        </a>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="../js/report-storage.js"></script>
+  <script>
+    const REPORT_STORAGE_KEYS = ['tvu_reports', 'tvu_csvc_reports'];
+    const currentUser = readCurrentUser();
+    let myReports = [];
+    let activeFilter = 'all';
+
+    function readCurrentUser() {
+      let rawUser;
+      try {
+        rawUser = localStorage.getItem('tvu_current_user');
+      } catch (error) {
+        console.error('Không thể truy cập phiên đăng nhập:', error);
+        window.location.replace('../login.html');
+        return null;
+      }
+
+      if (!rawUser) {
+        window.location.replace('../login.html');
+        return null;
+      }
+
+      try {
+        const user = JSON.parse(rawUser);
+        if (!user || typeof user !== 'object' || Array.isArray(user)) throw new Error('Dữ liệu tài khoản không hợp lệ.');
+        return user;
+      } catch (error) {
+        console.error('Không thể đọc phiên đăng nhập:', error);
+        window.location.replace('../login.html');
+        return null;
+      }
+    }
+
+    function normalizeText(value) {
+      return String(value || '').trim().toLocaleLowerCase('vi');
+    }
+
+    function getUserName(user) {
+      return String(user.fullName || user.fullname || user.name || '').trim();
+    }
+
+    function getUserCode(user) {
+      return String(user.userCode || user.user_code || '').trim();
+    }
+
+    function getReportId(report) {
+      return String(report.id || report.code || report.reportId || report.report_id || '').trim();
+    }
+
+    function getReportOwnerName(report) {
+      return String(report.reporterName || report.reporter_name || report.reporter || report.fullName || report.fullname || '').trim();
+    }
+
+    function belongsToCurrentUser(report, user) {
+      const currentName = normalizeText(getUserName(user));
+      const reporterName = normalizeText(getReportOwnerName(report)).replace(/\s+\([^)]*\)$/, '');
+      const currentCode = normalizeText(getUserCode(user));
+      const reportCode = normalizeText(report.userCode || report.user_code || report.reporterCode || report.reporter_code);
+      return Boolean(
+        (currentName && reporterName && currentName === reporterName) ||
+        (currentCode && reportCode && currentCode === reportCode)
+      );
+    }
+
+    function readReports() {
+      window.TvuReportsStorage.migrateStoredLocations();
+      const reports = [];
+      const seenIds = new Set();
+      REPORT_STORAGE_KEYS.forEach(key => {
+        const rawReports = localStorage.getItem(key);
+        if (!rawReports) return;
+        const parsedReports = JSON.parse(rawReports);
+        if (!Array.isArray(parsedReports)) throw new Error(`Dữ liệu trong ${key} không hợp lệ.`);
+        parsedReports.forEach(report => {
+          if (!report || typeof report !== 'object' || Array.isArray(report)) return;
+          const id = getReportId(report);
+          if (id && seenIds.has(id)) return;
+          if (id) seenIds.add(id);
+          reports.push(report);
+        });
+      });
+      return reports.filter(report => belongsToCurrentUser(report, currentUser));
+    }
+
+    function parseReportDate(value) {
+      if (!value) return null;
+      if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+      const raw = String(value).trim();
+      const vietnameseDate = raw.match(/^(?:(\d{1,2}):(\d{2})\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (vietnameseDate) {
+        const [, hours = '0', minutes = '0', day, month, year] = vietnameseDate;
+        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes));
+        return Number.isNaN(date.getTime()) ? null : date;
+      }
+      const date = new Date(raw);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function getReportDate(report) {
+      return parseReportDate(report.createdAt || report.created_at || report.createdAtUtc || report.date);
+    }
+
+    function formatReportDate(report) {
+      const raw = report.createdAt || report.created_at || report.createdAtUtc || report.date;
+      const date = getReportDate(report);
+      return date
+        ? date.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : (raw ? String(raw) : 'Chưa ghi nhận');
+    }
+
+    function getStatusKey(status) {
+      const value = normalizeText(status);
+      if (value === 'tiếp nhận' || value === 'chờ duyệt' || value === 'chờ tiếp nhận' || value === 'received' || value === 'pending') return 'received';
+      if (value === 'đang xử lý' || value === 'đang sửa' || value === 'assigned' || value === 'in_progress' || value === 'in progress' || value === 'processing') return 'processing';
+      if (value === 'hoàn thành' || value === 'completed' || value === 'complete') return 'completed';
+      return 'unknown';
+    }
+
+    function getStatusLabel(statusKey, originalStatus) {
+      if (statusKey === 'received') return 'Tiếp nhận';
+      if (statusKey === 'processing') return 'Đang xử lý';
+      if (statusKey === 'completed') return 'Hoàn thành';
+      return String(originalStatus || 'Chưa cập nhật');
+    }
+
+    function getStatusClass(statusKey) {
+      if (statusKey === 'received') return 'status-received';
+      if (statusKey === 'processing') return 'status-processing';
+      if (statusKey === 'completed') return 'status-completed';
+      return 'status-unknown';
+    }
+
+    function getPriorityInfo(priority) {
+      const urgent = /khẩn|urgent|emergency/i.test(String(priority || ''));
+      return urgent
+        ? { label: 'Khẩn cấp', className: 'priority-urgent', icon: 'fa-triangle-exclamation' }
+        : { label: 'Bình thường', className: 'priority-normal', icon: 'fa-minus' };
+    }
+
+    function getCategoryInfo(category) {
+      const value = normalizeText(category);
+      if (/nước|water|vòi|rò rỉ/.test(value)) {
+        return { label: 'Nước', icon: 'fa-droplet', bannerClass: 'category-water' };
+      }
+      if (/cntt|công nghệ|máy tính|máy chiếu|tivi|mạng|wi-?fi|micro|âm thanh|thiết bị cntt|giảng dạy/.test(value)) {
+        return { label: 'CNTT', icon: 'fa-laptop', bannerClass: 'category-it' };
+      }
+      if (/điện|electric|bóng đèn|đèn/.test(value)) {
+        return { label: 'Điện', icon: 'fa-bolt', bannerClass: 'category-electric' };
+      }
+      if (/bàn|ghế|nội thất/.test(value)) {
+        return { label: 'Bàn ghế', icon: 'fa-chair', bannerClass: 'category-furniture' };
+      }
+      return { label: 'Khác', icon: 'fa-screwdriver-wrench', bannerClass: 'category-other' };
+    }
+
+    function getReportLocation(report) {
+      if (report.location_display || report.location) return String(report.location_display || report.location);
+      const parts = [report.building || report.building_name, report.room || report.room_number].filter(Boolean);
+      return parts.length ? parts.join(' - ') : 'Chưa cập nhật vị trí';
+    }
+
+    function getReportImages(report) {
+      if (!Array.isArray(report.images)) return [];
+      return report.images.map(image => {
+        if (typeof image === 'string') return image;
+        if (!image || typeof image !== 'object') return '';
+        return String(image.data || image.image_path || image.url || image.src || '');
+      }).filter(Boolean);
+    }
+
+    function getSafeImageSource(source) {
+      if (/^data:image\/(?:jpeg|jpg|png|webp);base64,/i.test(source)) return source;
+      try {
+        const url = new URL(source, window.location.href);
+        if (url.origin === window.location.origin && ['http:', 'https:'].includes(url.protocol)) return url.href;
+      } catch (error) {
+        return '';
+      }
+      return '';
+    }
+
+    function getCoordinates(report) {
+      const raw = report.coordinates || report.locationCoords || report.location_coords;
+      let latitude;
+      let longitude;
+      if (Array.isArray(raw) && raw.length >= 2) {
+        [latitude, longitude] = raw;
+      } else if (raw && typeof raw === 'object') {
+        latitude = raw.latitude !== undefined ? raw.latitude : raw.lat;
+        longitude = raw.longitude !== undefined ? raw.longitude : raw.lng !== undefined ? raw.lng : raw.lon;
+      } else if (typeof raw === 'string') {
+        const parts = raw.split(/[,\s]+/).filter(Boolean);
+        if (parts.length >= 2) [latitude, longitude] = parts;
+      }
+      const lat = Number(latitude);
+      const lng = Number(longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+      return [lat, lng];
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function createBadge(label, className, iconClass) {
+      const badge = createElement('span', className);
+      const icon = createElement('i');
+      icon.className = `fa-solid ${iconClass}`;
+      icon.setAttribute('aria-hidden', 'true');
+      badge.append(icon, document.createTextNode(label));
+      return badge;
+    }
+
+    function createReportCard(report) {
+      const card = createElement('article', 'history-card history-report-card h-full');
+      const images = getReportImages(report);
+      const imageSource = images.length ? getSafeImageSource(images[0]) : '';
+      const category = getCategoryInfo(report.category || report.category_name || report.title || report.subject);
+      if (imageSource) {
+        const image = createElement('img', 'report-thumbnail');
+        image.src = imageSource;
+        image.alt = `Ảnh minh chứng cho ${report.title || 'phản ánh sự cố'}`;
+        image.loading = 'lazy';
+        card.appendChild(image);
+      } else {
+        const imagePlaceholder = createElement('div', `report-thumbnail-empty ${category.bannerClass}`);
+        imagePlaceholder.setAttribute('role', 'img');
+        imagePlaceholder.setAttribute('aria-label', `${category.label}: Không đính kèm ảnh hiện trường`);
+        const icon = createElement('i');
+        icon.className = `fa-solid ${category.icon}`;
+        icon.setAttribute('aria-hidden', 'true');
+        imagePlaceholder.append(icon, createElement('span', '', 'Không đính kèm ảnh hiện trường'));
+        card.appendChild(imagePlaceholder);
+      }
+
+      const content = createElement('div', 'flex flex-1 flex-col p-5');
+      const topRow = createElement('div', 'flex flex-wrap items-center justify-between gap-2');
+      const reportId = getReportId(report);
+      topRow.appendChild(createElement('span', 'text-xs font-extrabold tracking-wide text-[#1565c0]', `#${reportId || 'Chưa có mã'}`));
+      const statusKey = getStatusKey(report.status);
+      topRow.appendChild(createBadge(getStatusLabel(statusKey, report.status), `status-badge ${getStatusClass(statusKey)}`, 'fa-circle'));
+      content.appendChild(topRow);
+
+      const priority = getPriorityInfo(report.priority);
+      const metaRow = createElement('div', 'mt-3 flex flex-wrap gap-2');
+      metaRow.appendChild(createBadge(priority.label, `priority-badge ${priority.className}`, priority.icon));
+      metaRow.appendChild(createBadge(category.label, 'priority-badge category-badge', category.icon));
+      if (images.length > 1) metaRow.appendChild(createElement('span', 'priority-badge bg-blue-50 text-blue-700', `${images.length} ảnh`));
+      content.appendChild(metaRow);
+
+      content.appendChild(createElement('h2', 'mt-3 line-clamp-2 text-base font-bold leading-6 text-slate-900', report.title || report.subject || 'Phản ánh cơ sở vật chất'));
+      const locationRow = createElement('p', 'mt-2 flex items-start gap-2 text-sm text-slate-500');
+      const locationIcon = createElement('i');
+      locationIcon.className = 'fa-solid fa-location-dot mt-0.5 text-[#1e88e5]';
+      locationIcon.setAttribute('aria-hidden', 'true');
+      locationRow.append(locationIcon, createElement('span', 'min-w-0 break-words', getReportLocation(report)));
+      content.appendChild(locationRow);
+
+      const details = createElement('div', 'mt-4 grid gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500');
+      const timeRow = createElement('p', 'flex items-center gap-2');
+      const timeIcon = createElement('i');
+      timeIcon.className = 'fa-regular fa-clock w-4 text-slate-400';
+      timeIcon.setAttribute('aria-hidden', 'true');
+      timeRow.append(timeIcon, document.createTextNode(formatReportDate(report)));
+      const techRow = createElement('p', 'flex items-center gap-2');
+      const techIcon = createElement('i');
+      techIcon.className = 'fa-solid fa-screwdriver-wrench w-4 text-slate-400';
+      techIcon.setAttribute('aria-hidden', 'true');
+      techRow.append(techIcon, document.createTextNode(String(report.technician || report.technicianName || report.tech_name || 'Chưa phân công')));
+      details.append(timeRow, techRow);
+      content.appendChild(details);
+
+      const detailButton = createElement('button', 'mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 pt-2.5 text-sm font-bold text-[#1565c0] transition hover:border-blue-200 hover:bg-blue-100', 'Xem chi tiết');
+      detailButton.type = 'button';
+      detailButton.addEventListener('click', () => showReportDetails(report));
+      const detailIcon = createElement('i');
+      detailIcon.className = 'fa-solid fa-arrow-up-right-from-square';
+      detailIcon.setAttribute('aria-hidden', 'true');
+      detailButton.appendChild(detailIcon);
+      content.appendChild(detailButton);
+
+      card.appendChild(content);
+      return card;
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = myReports.length.toLocaleString('vi-VN');
+      document.getElementById('statReceived').textContent = myReports.filter(report => getStatusKey(report.status) === 'received').length.toLocaleString('vi-VN');
+      document.getElementById('statProcessing').textContent = myReports.filter(report => getStatusKey(report.status) === 'processing').length.toLocaleString('vi-VN');
+      document.getElementById('statCompleted').textContent = myReports.filter(report => getStatusKey(report.status) === 'completed').length.toLocaleString('vi-VN');
+    }
+
+    function renderReports() {
+      const query = normalizeText(document.getElementById('reportSearch').value);
+      const filtered = myReports.filter(report => {
+        const matchesStatus = activeFilter === 'all' || getStatusKey(report.status) === activeFilter;
+        const searchText = normalizeText([
+          report.title, report.subject, getReportId(report), getReportLocation(report),
+          report.room, report.room_number, report.building, report.building_name
+        ].filter(Boolean).join(' '));
+        return matchesStatus && (!query || searchText.includes(query));
+      });
+
+      const grid = document.getElementById('reportGrid');
+      const emptyState = document.getElementById('emptyState');
+      grid.replaceChildren();
+      if (!filtered.length) {
+        emptyState.hidden = false;
+        const isNoReports = myReports.length === 0;
+        document.getElementById('emptyTitle').textContent = isNoReports
+          ? 'Bạn chưa gửi phản ánh nào'
+          : 'Không tìm thấy phản ánh phù hợp';
+        document.getElementById('emptyMessage').textContent = isNoReports
+          ? 'Hãy gửi phản ánh đầu tiên để nhà trường kịp thời hỗ trợ bạn.'
+          : 'Thử thay đổi từ khóa tìm kiếm hoặc chọn một trạng thái khác.';
+        return;
+      }
+
+      emptyState.hidden = true;
+      filtered.forEach(report => grid.appendChild(createReportCard(report)));
+    }
+
+    function appendProgressStep(container, label, index, activeStep) {
+      const step = createElement('div', `progress-step${index < activeStep ? ' is-done' : ''}${index === activeStep ? ' is-current' : ''}`);
+      const dot = createElement('span', 'progress-dot');
+      const icon = createElement('i');
+      icon.className = `fa-solid ${index < activeStep ? 'fa-check' : 'fa-circle'}`;
+      icon.setAttribute('aria-hidden', 'true');
+      dot.appendChild(icon);
+      step.append(dot, createElement('span', 'progress-step-label text-[10px] font-medium text-slate-500 sm:text-xs', label));
+      container.appendChild(step);
+    }
+
+    function showReportDetails(report) {
+      const statusKey = getStatusKey(report.status);
+      const priority = getPriorityInfo(report.priority);
+      const dialog = document.getElementById('reportDialog');
+      document.getElementById('detailCode').textContent = `MÃ PHIẾU #${getReportId(report) || 'Chưa có mã'}`;
+      document.getElementById('detailTitle').textContent = report.title || report.subject || 'Phản ánh cơ sở vật chất';
+      const statusBadge = document.getElementById('detailStatus');
+      statusBadge.className = `status-badge ${getStatusClass(statusKey)}`;
+      statusBadge.textContent = getStatusLabel(statusKey, report.status);
+      const priorityBadge = document.getElementById('detailPriority');
+      priorityBadge.className = `priority-badge ${priority.className}`;
+      priorityBadge.textContent = priority.label;
+      document.getElementById('detailLocation').textContent = getReportLocation(report);
+      document.getElementById('detailTime').textContent = formatReportDate(report);
+      document.getElementById('detailTechnician').textContent = String(report.technician || report.technicianName || report.tech_name || 'Chưa phân công');
+      document.getElementById('detailDescription').textContent = String(report.description || report.details || report.content || 'Chưa có mô tả chi tiết.');
+
+      const progressTrack = document.getElementById('progressTrack');
+      progressTrack.replaceChildren();
+      const activeStep = statusKey === 'completed' ? 2 : statusKey === 'processing' ? 1 : 0;
+      ['Tiếp nhận', 'Đang xử lý', 'Hoàn thành'].forEach((label, index) => appendProgressStep(progressTrack, label, index, activeStep));
+
+      const images = getReportImages(report).slice(0, 3).map(getSafeImageSource).filter(Boolean);
+      const imagesSection = document.getElementById('detailImagesSection');
+      const imageContainer = document.getElementById('detailImages');
+      imageContainer.replaceChildren();
+      imagesSection.hidden = images.length === 0;
+      document.getElementById('detailImageCount').textContent = images.length ? `(${images.length}/3)` : '';
+      images.forEach((source, index) => {
+        const image = createElement('img', 'detail-image');
+        image.src = source;
+        image.alt = `Ảnh hiện trường ${index + 1}`;
+        image.loading = 'lazy';
+        imageContainer.appendChild(image);
+      });
+
+      const coordinates = getCoordinates(report);
+      const coordinatesSection = document.getElementById('detailCoordinatesSection');
+      coordinatesSection.hidden = !coordinates;
+      if (coordinates) {
+        const coordinateText = `${coordinates[0]}, ${coordinates[1]}`;
+        document.getElementById('detailCoordinates').textContent = coordinateText;
+        document.getElementById('mapsLink').href = `https://www.google.com/maps?q=${encodeURIComponent(coordinateText)}`;
+      }
+      dialog.showModal();
+    }
+
+    function loadMyReports() {
+      try {
+        myReports = readReports()
+          .map((report, index) => ({ report, index, date: getReportDate(report) }))
+          .sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0) || a.index - b.index)
+          .map(item => item.report);
+        document.getElementById('loadError').classList.add('hidden');
+        updateStats();
+        renderReports();
+      } catch (error) {
+        console.error('Không thể tải lịch sử phản ánh:', error);
+        const message = document.getElementById('loadError');
+        message.textContent = 'Không thể đọc lịch sử phản ánh đang lưu. Vui lòng tải lại trang hoặc kiểm tra dữ liệu trình duyệt.';
+        message.classList.remove('hidden');
+        document.getElementById('reportGrid').replaceChildren();
+        document.getElementById('emptyState').hidden = true;
+      }
+    }
+
+    if (currentUser) {
+      const name = getUserName(currentUser) || getUserCode(currentUser) || 'Sinh viên';
+      document.getElementById('navUserName').textContent = name;
+      document.getElementById('welcomeUser').textContent = name;
+      document.getElementById('reportSearch').addEventListener('input', renderReports);
+      document.querySelectorAll('[data-filter]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeFilter = button.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach(filterButton => {
+            filterButton.setAttribute('aria-pressed', String(filterButton === button));
+          });
+          renderReports();
+        });
+      });
+      document.getElementById('closeDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
+      document.getElementById('reportDialog').addEventListener('click', event => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      });
+      loadMyReports();
+      window.addEventListener('storage', event => {
+        if (REPORT_STORAGE_KEYS.includes(event.key) || event.key === null) loadMyReports();
+      });
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -99,15 +99,15 @@ CREATE TABLE report_history (
 ) ENGINE=InnoDB;
 
 -- ==========================================================
--- DỮ LIỆU MẪU KIỂM THỬ (Mật khẩu mặc định là: 123456)
+-- Dữ liệu mẫu kiểm thử; tài khoản quản trị mặc định bị vô hiệu hóa.
 -- ==========================================================
 
 -- Thêm người dùng mẫu
-INSERT INTO users (user_code, fullname, email, password, role, phone) VALUES
-('ADMIN01', 'Ban Quản Trị CSVC', 'admin@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'admin', '02943855246'),
-('KT01', 'Anh D Kỹ Thuật', 'tech_d@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'technician', '0912345678'),
-('KT02', 'Anh E Điện Nước', 'tech_e@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'technician', '0987654321'),
-('DA24TTB', 'Sơn Thị Ngọc Dung', 'dungda24ttb@st.tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'student', '0901112233');
+INSERT INTO users (user_code, fullname, email, password, role, phone, status) VALUES
+('ADMIN01', 'Ban Quản Trị CSVC', 'admin@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'admin', '02943855246', 'inactive'),
+('KT01', 'Anh D Kỹ Thuật', 'tech_d@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'technician', '0912345678', 'active'),
+('KT02', 'Anh E Điện Nước', 'tech_e@tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'technician', '0987654321', 'active'),
+('DA24TTB', 'Sơn Thị Ngọc Dung', 'dungda24ttb@st.tvu.edu.vn', '$2a$10$wEkgzR7P22c2Wp23fW3C7OPeQZ5kO1x4q9vF00vB0hXJgT7a3yN5y', 'student', '0901112233', 'active');
 
 -- Thêm danh mục sự cố
 INSERT INTO categories (name, description) VALUES

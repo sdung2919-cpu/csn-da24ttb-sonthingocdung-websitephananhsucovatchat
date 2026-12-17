@@ -1,0 +1,17 @@
+{
+  "name": "Hệ thống Quản lý CSVC TVU",
+  "short_name": "CSVC TVU",
+  "start_url": "./login.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4FAFE",
+  "theme_color": "#2FA4E7",
+  "icons": [
+    {
+      "src": "./images/csvc-report-app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

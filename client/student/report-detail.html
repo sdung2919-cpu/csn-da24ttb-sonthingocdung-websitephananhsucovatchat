@@ -2,6 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2FA4E7">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>Chi Tiết Phản Ánh | CSVC - TVU</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -15,6 +18,13 @@
     .image-preview-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
     .image-preview-grid img { width: 140px; height: 100px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
   </style>
+  <!-- Khai báo manifest và chế độ cài đặt PWA cho iOS. -->
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
+  <link rel="stylesheet" href="../css/tvu-theme.css">
 </head>
 <body>
   <nav class="navbar">
@@ -93,6 +103,16 @@
       }
     }
     window.onload = loadDetail;
+  </script>
+  <!-- Đăng ký Service Worker để trình duyệt nhận diện ứng dụng PWA. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
   </script>
 </body>
 </html>

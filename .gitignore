@@ -1,4 +1,5 @@
 node_modules/
 uploads/incident-*
 .env
+/docker/.env
 .DS_Store

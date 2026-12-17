@@ -2,7 +2,7 @@ const db = require('../config/db');
 
 exports.getMyTasks = async (req, res) => {
   try {
-    const techId = req.user ? req.user.id : 2;
+    const techId = req.user.id;
     const query = `
       SELECT r.*, c.name AS category_name, CONCAT(l.building, ' - ', l.room) AS location_display, a.note AS assign_note
       FROM reports r
@@ -22,7 +22,7 @@ exports.getMyTasks = async (req, res) => {
 exports.updateTaskStatus = async (req, res) => {
   try {
     const { report_id, status, note } = req.body;
-    const techId = req.user ? req.user.id : 2;
+    const techId = req.user.id;
 
     await db.query('UPDATE reports SET status = ? WHERE id = ?', [status, report_id]);
     await db.query(

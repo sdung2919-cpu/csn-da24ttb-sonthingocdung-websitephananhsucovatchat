@@ -3,116 +3,1829 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gửi Phản Ánh | CSVC - TVU</title>
+  <meta name="theme-color" content="#2FA4E7">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Khai báo manifest và chế độ cài đặt PWA cho iOS. -->
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
+  <title>CSVC - TVU | Gửi Phản Ánh Sự Cố</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body {
+      background-color: #f8fafc;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .page-main {
+      width: 100%;
+      padding: 24px 0 36px;
+      box-sizing: border-box;
+    }
+    .report-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+      align-items: start;
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .form-wrapper {
+      min-width: 0;
+      margin: 0;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid #edf0f4;
+      overflow: hidden;
+    }
+    .form-header {
+      padding: 22px 24px;
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      border-left: 4px solid var(--tvu-blue);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .form-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+    .form-title-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--tvu-blue-light);
+      color: var(--tvu-blue-dark);
+      font-size: 19px;
+    }
+    .form-header h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 1.35;
+      color: #111827;
+    }
+    .form-header p {
+      margin: 0;
+      max-width: 700px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #6b7280;
+    }
+    .form-container {
+      padding: 24px;
+    }
+    .guidance-card {
+      position: sticky;
+      top: 88px;
+      padding: 22px;
+      border: 1px solid var(--tvu-border);
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .guidance-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .guidance-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--tvu-blue-light);
+      color: var(--tvu-blue-dark);
+    }
+    .guidance-heading h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .guidance-list p,
+    .guidance-photo-tip p,
+    .guidance-hotline small {
+      margin: 0;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .guidance-list {
+      display: grid;
+      gap: 17px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .guidance-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .guidance-step {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--tvu-blue-light);
+      color: var(--tvu-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .guidance-list strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #34495e;
+      font-size: 12px;
+    }
+    .guidance-photo-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #f4fafe;
+      color: var(--tvu-blue-dark);
+    }
+    .guidance-photo-tip i { margin-top: 2px; }
+    .guidance-hotline {
+      display: grid;
+      gap: 5px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .guidance-hotline > span {
+      color: #34495e;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .guidance-hotline a {
+      width: fit-content;
+      color: var(--tvu-blue-dark);
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .guidance-hotline a.support-email { font-size: 12px; }
+    .guidance-hotline a:hover { text-decoration: underline; }
+    }
+    .report-card {
+      position: relative;
+      margin: 0 0 18px;
+      padding: 22px;
+      border: 1px solid #e7ebf1;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 5px 16px rgba(27, 38, 59, .035);
+      transition: border-color .2s, box-shadow .2s, transform .2s, opacity .2s, filter .2s;
+    }
+    .report-card:hover {
+      border-color: #eadb65;
+      box-shadow: 0 9px 24px rgba(27, 38, 59, .07);
+      transform: translateY(-2px);
+    }
+    .report-card:not(:last-of-type)::after {
+      position: absolute;
+      bottom: -19px;
+      left: 39px;
+      z-index: 1;
+      width: 2px;
+      height: 18px;
+      background: linear-gradient(#FFE500, #f0f1f4);
+      content: "";
+    }
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+    .card-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border-radius: 13px;
+      background: #fff7bf;
+      color: #665800;
+      box-shadow: inset 0 0 0 1px rgba(255, 229, 0, .35);
+    }
+    .card-icon svg { width: 23px; height: 23px; }
+    .card-heading h3 { margin: 0 0 3px; font-size: 15px; }
+    .card-heading p { margin: 0; color: #64748b; font-size: 12px; }
+    .form-container.has-reveal .report-card { transform: translateY(14px); }
+    .form-container.has-reveal .report-card.is-visible { animation: card-in .5s both; }
+    .report-card .form-grid:last-child { margin-bottom: 0; }
+    .location-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 11px;
+    }
+    .gps-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #e7d34a;
+      border-radius: 8px;
+      background: #fffbea;
+      color: #4a4100;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .gps-button:hover { background: #fff3a7; transform: translateY(-1px); }
+    .gps-button:disabled { cursor: wait; opacity: .7; }
+    .gps-button.is-loading i { animation: spin .8s linear infinite; }
+    .gps-status { color: #64748b; font-size: 12px; }
+    .map-picker {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .map-picker-heading {
+      margin: 0;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .map-picker-help {
+      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    #locationMap {
+      z-index: 0;
+      width: 100%;
+      height: 300px;
+      border: 1px solid #dfe4ea;
+      border-radius: 12px;
+      background: #f1f5f9;
+    }
+    .map-picker .location-actions {
+      margin-top: 0;
+    }
+    .map-picker .gps-button {
+      min-height: 42px;
+      padding: 10px 15px;
+      background: #FFE500;
+      border-color: #e6cf00;
+      color: #171717;
+      font-size: 13px;
+      box-shadow: 0 3px 8px rgba(145, 122, 0, .14);
+    }
+    .map-picker .gps-button:hover { background: #f5dc00; }
+    .map-picker .coords-group { flex: 1 1 250px; }
+    .map-picker .coords-group .form-label { margin-bottom: 5px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 15px;
+      font-weight: 750;
+      color: #172033;
+      border-bottom: 1px solid #e8edf3;
+      padding-bottom: 13px;
+      margin-top: 30px;
+      margin-bottom: 20px;
+    }
+    .section-title:first-child {
+      margin-top: 0;
+    }
+    .form-feedback + .section-title {
+      margin-top: 0;
+    }
+    .section-title span {
+      display: inline-grid;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: #FFE500;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(184, 154, 0, 0.18);
+    }
+    .form-group {
+      margin-bottom: 0;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 7px;
+    }
+    .form-label span.required {
+      color: #dc2626;
+    }
+    .form-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1f2937;
+      box-sizing: border-box;
+      background-color: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #eab308;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .building-picker {
+      position: relative;
+    }
+    .building-picker-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      color: #1f2937;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .building-picker-trigger:focus-visible,
+    .building-picker.is-open .building-picker-trigger {
+      outline: none;
+      border-color: #eab308;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+    }
+    .building-picker-trigger .placeholder {
+      color: #6b7280;
+    }
+    .building-picker-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      z-index: 10;
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.16);
+    }
+    .building-picker.is-open .building-picker-menu {
+      display: block;
+    }
+    .building-picker-group {
+      padding: 8px 10px 5px;
+      color: #7b8493;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .building-picker-option {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #fff;
+      color: #1f2937;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .building-picker-option:hover,
+    .building-picker-option.is-active {
+      background: #fff9d6;
+    }
+    .building-picker-option[aria-selected="true"] {
+      color: #6b5800;
+      font-weight: 700;
+    }
+    .building-picker-select {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .required {
+      color: #dc2626;
+    }
+    .form-text {
+      font-size: 13px;
+      font-style: italic;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    #customCategoryGroup {
+      margin-top: 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .col {
+      min-width: 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .form-grid .form-group-full {
+      grid-column: 1 / -1;
+    }
+    .form-control[readonly] {
+      background: #f9fafb;
+      color: #4b5563;
+    }
+    .upload-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 158px;
+      padding: 24px;
+      border: 1.5px dashed #aeb6c2;
+      border-radius: 10px;
+      background-color: #fafbfc;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .upload-area:hover {
+      background-color: #fffcdf;
+      border-color: #b89a00;
+    }
+    .upload-area.is-dragging {
+      border-color: #9a8100;
+      background: #fff9d6;
+      box-shadow: 0 0 0 4px rgba(255, 229, 0, .18);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    .upload-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      margin-bottom: 11px;
+      border-radius: 50%;
+      background: #fff4ad;
+      color: #806d00;
+      font-size: 17px;
+    }
+    .upload-action {
+      margin-bottom: 6px;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .upload-help {
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .upload-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .upload-area:focus-within {
+      outline: 2px solid #eab308;
+      outline-offset: 4px;
+    }
+    .preview-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .preview-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #e1e5eb;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .preview-remove {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    }
+    .preview-remove:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
+    .preview-item {
+      display: block;
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+    }
+    .preview-name {
+      overflow: hidden;
+      padding: 7px 9px;
+      color: #596477;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .form-feedback {
+      display: none;
+      margin: 0 0 16px;
+      padding: 11px 13px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .form-feedback.is-visible { display: block; }
+    .form-feedback.is-success {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .btn-back {
+      padding: 12px 18px;
+      background-color: #f3f4f6;
+      color: #374151;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-back:hover {
+      background-color: #e5e7eb;
+    }
+    .btn-submit {
+      flex: 1;
+      padding: 12px 20px;
+      background-color: #FFE500;
+      color: #111827;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .btn-submit:hover {
+      background-color: #e6ce00;
+    }
+    .btn-submit:focus-visible,
+    .btn-back:focus-visible {
+      outline: 3px solid rgba(184, 154, 0, .3);
+      outline-offset: 2px;
+    }
+    .btn-submit:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+    form.is-submitting .report-card {
+      pointer-events: none;
+    }
+    .form-container.has-reveal form.is-submitting .report-card {
+      animation: none;
+    }
+    form.is-submitting .action-buttons { opacity: .72; }
+    .toast-notification {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(440px, calc(100% - 32px));
+      padding: 14px 16px;
+      border: 1px solid var(--tvu-border);
+      border-left: 4px solid var(--tvu-blue);
+      border-radius: 10px;
+      background: #ffffff;
+      color: #34495e;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      transform: translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+    .toast-notification.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+    .toast-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--tvu-blue-light);
+      color: var(--tvu-blue-dark);
+    }
+    .toast-notification p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    @keyframes card-in { from { transform: translateY(14px); } to { transform: translateY(0); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(255, 229, 0, .12); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .page-main {
+        padding: 18px 0 24px;
+      }
+      .form-wrapper {
+        border-radius: 12px;
+      }
+      .form-header {
+        padding: 18px;
+      }
+      .form-container {
+        padding: 18px;
+      }
+      .report-card { padding: 18px; }
+      .section-title {
+        margin-top: 25px;
+        margin-bottom: 16px;
+      }
+    }
+    @media (max-width: 900px) {
+      .report-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .guidance-card {
+        position: static;
+      }
+    }
+    @media (max-width: 520px) {
+      .row,
+      .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .form-grid .form-group-full {
+        grid-column: auto;
+      }
+      .action-buttons {
+        flex-direction: column-reverse;
+      }
+      .report-card:not(:last-of-type)::after { left: 35px; }
+      .btn-back,
+      .btn-submit {
+        width: 100%;
+        box-sizing: border-box;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/tvu-theme.css">
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand"><i class="fa-solid fa-screwdriver-wrench"></i> CSVC - TVU</div>
-    <div class="nav-links">
-      <a href="create-report.html"><i class="fa-solid fa-pen-to-square"></i> Gửi phản ánh</a>
-      <a href="../admin/reports.html"><i class="fa-solid fa-scale-balanced"></i> Khu vực Quản trị (Admin)</a>
-      <span>Xin chào, <strong id="displayName">Người dùng</strong> <span class="user-badge" id="displayRole">Sinh viên</span></span>
-    </div>
-  </nav>
 
-  <div class="container">
-    <div class="card">
-      <div class="card-header-yellow">
-        <h2><i class="fa-solid fa-triangle-exclamation"></i> Gửi Phản Ánh Sự Cố Cơ Sở Vật Chất</h2>
-        <p style="font-size: 13px; margin-top: 4px;">Nhập thông tin chi tiết thiết bị, khu vực bị hỏng hóc để nhà trường tiếp nhận và xử lý.</p>
-      </div>
-      <div class="card-body">
-        <form id="createReportForm">
-          <div class="form-group">
-            <label>Tiêu đề sự cố <span class="required">*</span></label>
-            <input type="text" id="title" class="form-control" placeholder="Ví dụ: Hỏng máy chiếu phòng A2.101, Chảy nước bồn rửa tay..." required>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Khu vực / Tòa nhà <span class="required">*</span></label>
-              <select id="building" class="form-control" required>
-                <option value="">-- Chọn tòa nhà --</option>
-                <option value="Khu I - Tòa A">Khu I - Tòa A</option>
-                <option value="Khu I - Tòa B">Khu I - Tòa B</option>
-                <option value="Khu II - Tòa A2">Khu II - Tòa A2</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Phòng học / Địa điểm cụ thể <span class="required">*</span></label>
-              <input type="text" id="room" class="form-control" placeholder="Ví dụ: Phòng thực hành 3, Giảng đường B1..." required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Danh mục sự cố <span class="required">*</span></label>
-              <select id="category_id" class="form-control" required>
-                <option value="">-- Chọn loại hỏng hóc --</option>
-                <option value="1">Thiết bị dạy học</option>
-                <option value="2">Hệ thống nước</option>
-                <option value="3">Hệ thống điện - Đèn</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Mức độ ưu tiên</label>
-              <select id="priority" class="form-control">
-                <option value="medium">Bình thường</option>
-                <option value="high">Cao</option>
-                <option value="urgent">Khẩn cấp</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Mô tả chi tiết tình trạng hư hỏng <span class="required">*</span></label>
-            <textarea id="description" class="form-control" rows="4" placeholder="Mô tả cụ thể triệu chứng, vị trí hỏng để kỹ thuật viên mang đúng dụng cụ sửa chữa..." required></textarea>
-          </div>
-
-          <div class="form-group">
-            <label>Hình ảnh minh chứng thực tế</label>
-            <input type="file" id="images" class="form-control" multiple accept="image/*">
-          </div>
-
-          <button type="submit" class="btn-yellow"><i class="fa-solid fa-paper-plane"></i> Gửi Phản Ánh Ngay</button>
-        </form>
-      </div>
-    </div>
+  <div class="toast-notification" id="successToast" role="status" aria-live="polite" aria-hidden="true">
+    <span class="toast-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+    <p id="successToastMessage"></p>
   </div>
 
-  <script src="../js/api.js"></script>
+  <header class="site-header sticky top-0 z-50 border-b shadow-md">
+    <nav class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4" aria-label="Điều hướng chính">
+      <a href="../index.html" class="flex min-w-0 items-center gap-2.5 text-[#172033] no-underline sm:gap-3">
+        <img class="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12" src="../images/tvu-csvc-logo.png" alt="Logo phản ánh sự cố CSVC - TVU">
+        <span class="whitespace-nowrap text-sm font-extrabold tracking-tight sm:text-base">
+          <span class="text-[#000000]">CSVC -</span> <span class="text-[#000000]">TVU</span>
+        </span>
+      </a>
+
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <a href="../index.html" class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-gray-500 no-underline transition-colors hover:text-[#172033] sm:gap-2 sm:text-sm">
+          <i class="fa-solid fa-house text-[11px]" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Về trang chủ</span>
+        </a>
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3" id="guestNavActions">
+          <a href="../login.html" aria-label="Đăng nhập" class="inline-flex items-center gap-1.5 rounded-lg bg-[#0D47A1] px-2.5 py-2 text-xs font-semibold text-white no-underline shadow-sm transition hover:bg-[#123f87] sm:px-3 sm:text-sm">
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+            <span>Đăng nhập</span>
+          </a>
+          <a href="../register.html" class="whitespace-nowrap text-xs font-semibold text-white no-underline transition-opacity hover:opacity-80 sm:text-sm">Đăng ký</a>
+        </div>
+        <div class="hidden flex shrink-0 items-center gap-2 sm:gap-3" id="authenticatedNavActions">
+          <a href="history.html" id="historyNavLink" aria-label="Phản ánh của tôi" title="Phản ánh của tôi" class="hidden inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-white no-underline transition-opacity hover:opacity-80 sm:gap-2 sm:text-sm">
+            <i class="fa-solid fa-clock-rotate-left text-[11px]" aria-hidden="true"></i>
+            <span class="hidden sm:inline">Phản ánh của tôi</span>
+          </a>
+          <span class="h-7 w-px bg-white/40" aria-hidden="true"></span>
+        <div class="flex min-w-0 items-center gap-2" aria-label="Người dùng hiện tại">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20 text-white sm:h-9 sm:w-9" aria-hidden="true">
+            <i class="fa-solid fa-user text-sm" aria-hidden="true"></i>
+          </span>
+          <span class="hidden max-w-24 truncate text-xs font-semibold uppercase text-white sm:inline sm:max-w-40 sm:text-sm" id="navUserName"></span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="page-shell mx-auto w-full max-w-6xl px-4">
+    <div class="form-header">
+      <div class="form-title">
+        <span class="form-title-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+        <div>
+          <h2>Gửi phản ánh sự cố cơ sở vật chất</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-layout">
+    <div class="form-wrapper">
+    <div class="form-container">
+      <form id="formGuiPhanAnh">
+        <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+        <section class="report-card">
+          <div class="card-heading">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"></path><path d="M5 4.5 3.5 6M19 4.5 20.5 6"></path></svg></span>
+            <div><h3>Người báo cáo</h3></div>
+          </div>
+          <div class="row reporter-row">
+            <div class="col">
+              <label class="form-label" for="reporter_name">Họ tên người phản ánh <span class="required" id="reporterNameRequired">*</span></label>
+              <input type="text" id="reporter_name" class="form-control" autocomplete="name" placeholder="Họ tên người gửi...">
+            </div>
+            <div class="col">
+              <label class="form-label" for="reporter_role">Vai trò</label>
+              <select id="reporter_role" class="form-control">
+                <option value="student">Sinh viên</option>
+                <option value="lecturer">Giảng viên</option>
+                <option value="staff">Cán bộ / Nhân viên</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="report-card">
+          <div class="card-heading">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.7 6.3 3-3a5 5 0 0 1-6.5 6.5l-7.7 7.7a2.1 2.1 0 0 0 3 3l7.7-7.7a5 5 0 0 0 6.5-6.5l-3 3z"></path><path d="m5 5 2-2 4 4-2 2z"></path></svg></span>
+            <div><h3>Chi tiết sự cố</h3></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group form-group-full">
+              <label class="form-label" for="title_input">Tiêu đề phản ánh <span class="required">*</span></label>
+              <input type="text" id="title_input" class="form-control" required placeholder="Ví dụ: Quạt trần phòng B1.205 quay yếu và kêu to...">
+              <div class="form-text">Gợi ý: nêu tên thiết bị và dấu hiệu bạn quan sát được.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="categoryLabel">Danh mục sự cố <span class="required">*</span></label>
+              <select id="category_select" class="building-picker-select" tabindex="-1" aria-hidden="true">
+              <option value="">-- Vui lòng chọn danh mục --</option>
+              <option value="Thiết bị CNTT &amp; Giảng dạy (Máy chiếu, micro, máy tính, mạng Wi-Fi, tivi)">Thiết bị CNTT &amp; Giảng dạy (Máy chiếu, micro, máy tính, mạng Wi-Fi, tivi)</option>
+              <option value="Hệ thống Điện &amp; Điện lạnh (Máy lạnh, quạt trần, đèn chiếu sáng, ổ cắm, chập điện)">Hệ thống Điện &amp; Điện lạnh (Máy lạnh, quạt trần, đèn chiếu sáng, ổ cắm, chập điện)</option>
+              <option value="Hệ thống Nước &amp; Vệ sinh (Vòi nước, bồn cầu, nghẹt ống, rò rỉ nước, ngập úng)">Hệ thống Nước &amp; Vệ sinh (Vòi nước, bồn cầu, nghẹt ống, rò rỉ nước, ngập úng)</option>
+              <option value="Nội thất phòng học (Bàn ghế gãy/lung lay, bảng từ, bục giảng, rèm cửa)">Nội thất phòng học (Bàn ghế gãy/lung lay, bảng từ, bục giảng, rèm cửa)</option>
+              <option value="Hạ tầng &amp; Kiến trúc (Hư ổ khóa, vỡ cửa kính, trần dột nước, tường bong tróc)">Hạ tầng &amp; Kiến trúc (Hư ổ khóa, vỡ cửa kính, trần dột nước, tường bong tróc)</option>
+              <option value="An toàn &amp; Ngoại cảnh (Camera, bình chữa cháy, cây ngã đổ, đèn hành lang)">An toàn &amp; Ngoại cảnh (Camera, bình chữa cháy, cây ngã đổ, đèn hành lang)</option>
+              <option value="Sự cố khác">Sự cố khác (Các vấn đề không thuộc các nhóm trên)</option>
+              </select>
+              <div class="building-picker" id="categoryPicker"></div>
+              <div class="form-group" id="customCategoryGroup" hidden>
+                <label class="form-label" for="custom_category_input">Tên danh mục sự cố</label>
+                <input type="text" id="custom_category_input" class="form-control" placeholder="Vui lòng nhập tên danh mục sự cố...">
+              </div>
+              <div class="form-text">Chọn nhóm phù hợp nhất với sự cố; nếu không thuộc các nhóm trên, chọn “Sự cố khác” và nhập tên danh mục.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="priority_select">Mức độ ưu tiên</label>
+              <select id="priority_select" class="form-control">
+                <option value="Bình thường">Bình thường</option>
+                <option value="Khẩn cấp">Khẩn cấp</option>
+              </select>
+              <div class="form-text">Ví dụ: dây điện tóe lửa hoặc nước tràn sàn → “Khẩn cấp”; một bóng đèn hỏng nhưng phòng vẫn sử dụng được → “Bình thường”.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="desc_input">Mô tả chi tiết <span class="required">*</span></label>
+            <textarea id="desc_input" class="form-control" rows="4" required placeholder="Ví dụ: Quạt vẫn chạy nhưng quay chậm, phát tiếng kêu lớn khi bật số 2..."></textarea>
+          </div>
+        </section>
+
+        <section class="report-card">
+          <div class="card-heading">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+            <div><h3>Vị trí xảy ra sự cố</h3></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" id="buildingLabel">Khu / Tòa nhà <span class="required">*</span></label>
+              <select id="building_select" class="building-picker-select" tabindex="-1" aria-hidden="true">
+              <option value="">-- Vui lòng chọn tòa nhà --</option>
+              <optgroup label="Khu 1">
+                <option value="Khu 1 - Tòa nhà A1">Tòa nhà A1</option>
+                <option value="Khu 1 - Tòa nhà A2">Tòa nhà A2</option>
+                <option value="Khu 1 - Tòa nhà A3">Tòa nhà A3</option>
+                <option value="Khu 1 - Tòa nhà B1">Tòa nhà B1</option>
+                <option value="Khu 1 - Tòa nhà B2">Tòa nhà B2</option>
+                <option value="Khu 1 - Tòa nhà B3">Tòa nhà B3</option>
+                <option value="Khu 1 - Tòa nhà B4">Tòa nhà B4</option>
+                <option value="Khu 1 - Tòa nhà B5">Tòa nhà B5</option>
+                <option value="Khu 1 - Tòa nhà B6">Tòa nhà B6</option>
+                <option value="Khu 1 - Tòa nhà B7">Tòa nhà B7</option>
+                <option value="Khu 1 - Tòa nhà B9">Tòa nhà B9</option>
+                <option value="Khu 1 - Tòa nhà D3">Tòa nhà D3</option>
+                <option value="Khu 1 - Tòa nhà D5">Tòa nhà D5</option>
+                <option value="Khu 1 - Tòa nhà D6">Tòa nhà D6</option>
+                <option value="Khu 1 - Tòa nhà D7">Tòa nhà D7</option>
+                <option value="Khu 1 - Tòa nhà D8">Tòa nhà D8</option>
+                <option value="Khu 1 - Tòa nhà C1">Tòa nhà C1</option>
+                <option value="Khu 1 - Tòa nhà C2">Tòa nhà C2</option>
+                <option value="Khu 1 - Tòa nhà C3">Tòa nhà C3</option>
+                <option value="Khu 1 - Tòa nhà C4">Tòa nhà C4</option>
+                <option value="Khu 1 - Tòa nhà C5">Tòa nhà C5</option>
+                <option value="Khu 1 - Tòa nhà C6">Tòa nhà C6</option>
+                <option value="Khu 1 - Tòa nhà C7">Tòa nhà C7</option>
+                <option value="Khu 1 - Tòa nhà C8">Tòa nhà C8</option>
+              </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room_input">Phòng / Địa điểm cụ thể <span class="required">*</span></label>
+              <input type="text" id="room_input" class="form-control" required placeholder="Ví dụ: Phòng B1.205, hành lang lầu 2...">
+            </div>
+          </div>
+          <div class="map-picker">
+            <div>
+              <p class="map-picker-heading">Chọn chính xác vị trí trên bản đồ</p>
+              <p class="map-picker-help">Chạm hoặc nhấp vào bản đồ để đặt ghim tại nơi xảy ra sự cố. Bạn có thể kéo ghim để điều chỉnh.</p>
+            </div>
+            <div id="locationMap" role="application" aria-label="Bản đồ chọn vị trí sự cố"></div>
+            <div class="location-actions">
+              <button class="gps-button" id="gpsButton" type="button"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><span>Lấy vị trí của tôi</span></button>
+              <div class="coords-group">
+                <label class="form-label" for="location_coords">Tọa độ đã chọn</label>
+                <input type="text" id="location_coords" name="location_coords" class="form-control" readonly aria-live="polite">
+              </div>
+              <span class="gps-status" id="gpsStatus" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="report-card">
+          <div class="card-heading">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path><path d="m13 20 4-4 4 4"></path></svg></span>
+            <div><h3>Hình ảnh minh chứng</h3></div>
+          </div>
+          <div class="form-group">
+            <span class="form-label" id="proofImagesLabel">Hình ảnh đính kèm (Tối đa 3 ảnh)</span>
+            <label class="upload-area" for="image_input">
+              <span class="upload-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+              <span class="upload-action">Nhấn vào đây hoặc kéo thả ảnh để tải lên</span>
+              <span class="upload-help" id="proofImagesHelp">Tối đa 3 ảnh JPG/PNG, mỗi ảnh tối đa 10 MB. Ảnh sẽ được thu nhỏ và nén xuống dưới 200 KB trước khi lưu.</span>
+              <input type="file" id="image_input" class="upload-input" multiple accept="image/png,image/jpeg">
+            </label>
+            <div id="previewContainer" class="preview-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <div class="action-buttons">
+          <a href="../index.html" class="btn-back"><i class="fa-solid fa-house" aria-hidden="true"></i> Về trang chủ</a>
+          <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gửi phản ánh sự cố</button>
+        </div>
+      </form>
+    </div>
+    </div>
+    <aside class="guidance-card" aria-labelledby="guidanceTitle">
+      <div class="guidance-heading">
+        <span class="guidance-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
+        <div>
+          <h3 id="guidanceTitle">Hướng dẫn &amp; lưu ý</h3>
+        </div>
+      </div>
+      <ol class="guidance-list">
+        <li>
+          <span class="guidance-step">1</span>
+          <div>
+            <strong>Mô tả đúng vị trí</strong>
+            <p>Chọn tòa nhà, phòng và ghi rõ khu vực xảy ra sự cố.</p>
+          </div>
+        </li>
+        <li>
+          <span class="guidance-step">2</span>
+          <div>
+            <strong>Nêu dấu hiệu cụ thể</strong>
+            <p>Cho biết thiết bị nào gặp vấn đề và tình trạng bạn quan sát được.</p>
+          </div>
+        </li>
+        <li>
+          <span class="guidance-step">3</span>
+          <div>
+            <strong>Đính kèm ảnh rõ nét</strong>
+            <p>Chụp đủ sáng, lấy rõ vị trí và chi tiết hư hỏng; tránh ảnh mờ hoặc ngược sáng.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="guidance-photo-tip">
+        <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+        <p id="authGuidanceMessage"></p>
+      </div>
+      <div class="guidance-hotline">
+        <span>Hỗ trợ kỹ thuật CSVC</span>
+        <a href="tel:0855554403"><i class="fa-solid fa-phone" aria-hidden="true"></i> <span data-tvu-support-hotline>0855 554 403</span></a>
+        <a class="support-email" href="mailto:sdung2919@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i> <span data-tvu-support-email>sdung2919@gmail.com</span></a>
+        <small>Liên hệ khi cần hỗ trợ khẩn cấp.</small>
+      </div>
+    </aside>
+    </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../js/report-storage.js"></script>
+  <script src="../js/tvu-settings.js"></script>
   <script>
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    if (user.fullname) {
-      document.getElementById('displayName').innerText = user.fullname;
-      document.getElementById('displayRole').innerText = user.role;
+    let creationSettings = { ...window.TvuSettings.DEFAULTS };
+    let MAX_IMAGES = creationSettings.maxImages;
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+    let MAX_COMPRESSED_IMAGE_BYTES = creationSettings.imageTargetKb * 1024;
+    let uploadedImagesBase64 = [];
+    let isProcessingImages = false;
+    let currentUser = null;
+
+    const formContainer = document.querySelector('.form-container');
+    if ('IntersectionObserver' in window) {
+      formContainer.classList.add('has-reveal');
+      const cardObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            cardObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      formContainer.querySelectorAll('.report-card').forEach(card => cardObserver.observe(card));
     }
 
-    document.getElementById('createReportForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData();
-      formData.append('title', document.getElementById('title').value);
-      formData.append('building', document.getElementById('building').value);
-      formData.append('room', document.getElementById('room').value);
-      formData.append('category_id', document.getElementById('category_id').value);
-      formData.append('priority', document.getElementById('priority').value);
-      formData.append('description', document.getElementById('description').value);
+    function showFormFeedback(message, type) {
+      const feedback = document.getElementById('formFeedback');
+      feedback.textContent = message;
+      feedback.className = `form-feedback is-visible${type ? ` is-${type}` : ''}`;
+    }
 
-      const files = document.getElementById('images').files;
-      for (let i = 0; i < files.length; i++) {
-        formData.append('images', files[i]);
+    function syncCreationSettings() {
+      try {
+        creationSettings = window.TvuSettings.read();
+        MAX_IMAGES = creationSettings.maxImages;
+        MAX_COMPRESSED_IMAGE_BYTES = creationSettings.imageTargetKb * 1024;
+        window.TvuSettings.applyToPage(document);
+        document.getElementById('proofImagesLabel').textContent =
+          `Hình ảnh đính kèm (Tối đa ${MAX_IMAGES} ảnh)`;
+        document.getElementById('proofImagesHelp').textContent =
+          `Tối đa ${MAX_IMAGES} ảnh JPG/PNG, mỗi ảnh tối đa 10 MB. Ảnh sẽ được thu nhỏ và nén xuống dưới ${creationSettings.imageTargetKb} KB trước khi lưu.`;
+      } catch (error) {
+        console.error('Không thể đọc cài đặt tiếp nhận phản ánh:', error);
+        showFormFeedback('Không thể đọc cài đặt hệ thống. Biểu mẫu đang dùng giá trị mặc định.', 'error');
+      }
+      renderAuthState();
+    }
+
+    function normalizeRole(user) {
+      const role = String(user.roleCode || user.role || '').trim().toLocaleLowerCase('vi');
+      if (role === 'student' || role === 'sinh viên') return 'Sinh viên';
+      if (role === 'lecturer' || role === 'giảng viên') return 'Giảng viên';
+      if (role === 'staff' || role === 'cán bộ' || role === 'cán bộ / nhân viên') return 'Cán bộ / Nhân viên';
+      if (role === 'admin' || role === 'quản trị viên') return 'Quản trị viên';
+      return String(user.role || '');
+    }
+
+    function setElementHidden(element, hidden) {
+      element.hidden = hidden;
+      element.classList.toggle('hidden', hidden);
+    }
+
+    function updateReporterNameRequirement() {
+      const nameInput = document.getElementById('reporter_name');
+      const mayReportAnonymously = !currentUser &&
+        creationSettings.allowGuestReport &&
+        document.getElementById('priority_select').value === 'Khẩn cấp';
+      nameInput.required = !mayReportAnonymously;
+      nameInput.placeholder = mayReportAnonymously
+        ? 'Có thể để trống để gửi với tên Khách / Người dùng ẩn danh'
+        : 'Họ tên người gửi...';
+      setElementHidden(document.getElementById('reporterNameRequired'), mayReportAnonymously);
+    }
+
+    function updateAuthGuidance() {
+      const message = document.getElementById('authGuidanceMessage');
+      message.replaceChildren();
+      if (currentUser) {
+        message.append(document.createTextNode('Sau khi gửi, bạn có thể theo dõi trạng thái xử lý trực tiếp tại mục “'));
+        const historyLink = document.createElement('a');
+        historyLink.href = 'history.html';
+        historyLink.textContent = 'Phản ánh của tôi';
+        message.append(historyLink, document.createTextNode('”.'));
+        return;
       }
 
-      const res = await API.post('/api/reports', formData, true);
-      if (res.success) {
-        alert(`Gửi phản ánh thành công! Mã của bạn là #${res.code}`);
-        document.getElementById('createReportForm').reset();
+      const guestAllowed = creationSettings.allowGuestReport;
+      message.append(document.createTextNode(
+        guestAllowed
+          ? 'Bạn đang gửi phản ánh nhanh với tư cách Khách. '
+          : 'Hiện cần đăng nhập tài khoản để gửi phản ánh. '
+      ));
+      const loginLink = document.createElement('a');
+      loginLink.href = '../login.html';
+      loginLink.textContent = 'Đăng nhập tài khoản';
+      message.append(loginLink);
+      if (guestAllowed) {
+        message.append(document.createTextNode(' để lưu và theo dõi tiến độ xử lý tại mục “Phản ánh của tôi”.'));
+      }
+    }
+
+    function updateReportSubmitAccess() {
+      const submitButton = document.querySelector('#formGuiPhanAnh button[type="submit"]');
+      // Chặn khách gửi ở cả nút bấm lẫn bộ xử lý submit khi quản trị viên tắt quyền.
+      submitButton.disabled = isProcessingImages || (!currentUser && !creationSettings.allowGuestReport);
+    }
+
+    function renderAuthState() {
+      const isLoggedIn = Boolean(currentUser);
+      setElementHidden(document.getElementById('guestNavActions'), isLoggedIn);
+      setElementHidden(document.getElementById('authenticatedNavActions'), !isLoggedIn);
+      setElementHidden(document.getElementById('historyNavLink'), !isLoggedIn);
+      document.getElementById('navUserName').textContent = isLoggedIn
+        ? String(currentUser.name || currentUser.fullName || currentUser.fullname || currentUser.userCode || currentUser.user_code || 'Tài khoản').trim()
+        : '';
+      updateAuthGuidance();
+      updateReporterNameRequirement();
+      updateReportSubmitAccess();
+    }
+
+    function autofillReporter() {
+      const navUserName = document.getElementById('navUserName');
+      const nameInput = document.getElementById('reporter_name');
+      const roleSelect = document.getElementById('reporter_role');
+      if (nameInput.readOnly) {
+        nameInput.value = '';
+        nameInput.readOnly = false;
+      }
+      roleSelect.disabled = false;
+      currentUser = null;
+      renderAuthState();
+
+      let storedUser;
+      try {
+        storedUser = localStorage.getItem('tvu_current_user');
+      } catch (error) {
+        console.error('Không thể truy cập thông tin tài khoản đang đăng nhập:', error);
+        showFormFeedback('Không thể truy cập thông tin đăng nhập trong trình duyệt. Vui lòng kiểm tra cài đặt lưu trữ.');
+        return;
+      }
+      if (!storedUser) return;
+      let loggedUser;
+      try {
+        loggedUser = JSON.parse(storedUser);
+      } catch (error) {
+        console.error('Không thể đọc thông tin tài khoản đang đăng nhập:', error);
+        showFormFeedback('Thông tin tài khoản đăng nhập bị lỗi. Vui lòng đăng nhập lại trước khi gửi phản ánh.');
+        return;
+      }
+
+      if (!loggedUser || typeof loggedUser !== 'object' || Array.isArray(loggedUser)) {
+        showFormFeedback('Không tìm thấy thông tin tài khoản hợp lệ. Vui lòng đăng nhập lại.');
+        return;
+      }
+      currentUser = loggedUser;
+      renderAuthState();
+
+      const name = String(loggedUser.name || loggedUser.fullName || loggedUser.fullname || loggedUser.userCode || loggedUser.user_code || '').trim();
+      const role = normalizeRole(loggedUser);
+      if (name) {
+        navUserName.textContent = name;
+        nameInput.value = name;
+        nameInput.readOnly = true;
+      }
+      if (role) {
+        if (![...roleSelect.options].some(option => option.value === role)) {
+          roleSelect.add(new Option(role, role));
+        }
+        roleSelect.value = role;
+        roleSelect.disabled = true;
+      }
+      updateReporterNameRequirement();
+    }
+
+    function resizeAndConvertImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Không thể đọc ảnh "${file.name}".`));
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => reject(new Error(`Ảnh "${file.name}" không hợp lệ hoặc không thể mở.`));
+          image.onload = () => {
+            const maxWidth = 800;
+            const scale = Math.min(1, maxWidth / image.width);
+            const canvas = document.createElement('canvas');
+            let width = Math.max(1, Math.round(image.width * scale));
+            let height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) {
+              reject(new Error('Trình duyệt không thể xử lý ảnh này.'));
+              return;
+            }
+
+            const qualities = [0.7, 0.6, 0.5];
+            for (let resizeAttempt = 0; resizeAttempt < 8; resizeAttempt += 1) {
+              canvas.width = width;
+              canvas.height = height;
+              context.fillStyle = '#fff';
+              context.fillRect(0, 0, width, height);
+              context.drawImage(image, 0, 0, width, height);
+              for (const quality of qualities) {
+                try {
+                  const data = canvas.toDataURL('image/jpeg', quality);
+                  const base64 = data.slice(data.indexOf(',') + 1);
+                  const byteLength = Math.floor(base64.length * 3 / 4) -
+                    (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
+                  if (byteLength <= MAX_COMPRESSED_IMAGE_BYTES) {
+                    resolve(data);
+                    return;
+                  }
+                } catch (error) {
+                  reject(new Error(`Không thể nén ảnh "${file.name}".`));
+                  return;
+                }
+              }
+              width = Math.max(1, Math.floor(width * 0.85));
+              height = Math.max(1, Math.floor(height * 0.85));
+            }
+            reject(new Error(`Ảnh "${file.name}" vẫn vượt quá ${creationSettings.imageTargetKb} KB sau khi nén.`));
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderImagePreviews() {
+      const previewContainer = document.getElementById('previewContainer');
+      previewContainer.replaceChildren();
+      uploadedImagesBase64.forEach((image, index) => {
+        const card = document.createElement('div');
+        card.className = 'preview-card';
+        const preview = document.createElement('img');
+        preview.src = image.data;
+        preview.alt = `Ảnh minh chứng: ${image.name}`;
+        preview.className = 'preview-item';
+        const name = document.createElement('div');
+        name.className = 'preview-name';
+        name.textContent = image.name;
+        const removeButton = document.createElement('button');
+        removeButton.className = 'preview-remove';
+        removeButton.type = 'button';
+        removeButton.setAttribute('aria-label', `Xóa ảnh ${image.name}`);
+        removeButton.textContent = '×';
+        removeButton.addEventListener('click', () => {
+          uploadedImagesBase64.splice(index, 1);
+          renderImagePreviews();
+        });
+        card.append(preview, name, removeButton);
+        previewContainer.appendChild(card);
+      });
+    }
+
+    function clearSelectedImages() {
+      uploadedImagesBase64 = [];
+      renderImagePreviews();
+    }
+
+    async function processImageFiles(fileList) {
+      const files = Array.from(fileList);
+      if (files.length > MAX_IMAGES) {
+        clearSelectedImages();
+        showFormFeedback(`Bạn chỉ có thể đính kèm tối đa ${MAX_IMAGES} ảnh.`);
+        document.getElementById('image_input').value = '';
+        return;
+      }
+      if (files.some(file => !['image/jpeg', 'image/png'].includes(file.type))) {
+        clearSelectedImages();
+        showFormFeedback('Vui lòng chỉ chọn ảnh JPG hoặc PNG.');
+        document.getElementById('image_input').value = '';
+        return;
+      }
+      const oversizedFile = files.find(file => file.size > MAX_IMAGE_BYTES);
+      if (oversizedFile) {
+        clearSelectedImages();
+        showFormFeedback(`Ảnh "${oversizedFile.name}" vượt quá giới hạn 10 MB.`);
+        document.getElementById('image_input').value = '';
+        return;
+      }
+
+      clearSelectedImages();
+      isProcessingImages = true;
+      const submitButton = document.querySelector('#formGuiPhanAnh button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang xử lý ảnh...';
+      try {
+        for (const file of files) {
+          const data = await resizeAndConvertImage(file);
+          uploadedImagesBase64.push({ name: file.name, data });
+          renderImagePreviews();
+        }
+        if (files.length) {
+          document.getElementById('formFeedback').className = 'form-feedback';
+          document.getElementById('formFeedback').textContent = '';
+        }
+      } catch (error) {
+        console.error('Không thể xử lý ảnh minh chứng:', error);
+        clearSelectedImages();
+        showFormFeedback(error.message || 'Không thể xử lý ảnh minh chứng.');
+      } finally {
+        isProcessingImages = false;
+        submitButton.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gửi phản ánh sự cố';
+        updateReportSubmitAccess();
+        document.getElementById('image_input').value = '';
+      }
+    }
+
+    function createReportId(reports) {
+      const existingIds = new Set(reports.map(report => report.id));
+      let id;
+      do {
+        id = `PA${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      } while (existingIds.has(id));
+      return id;
+    }
+
+    function readReports() {
+      return window.TvuReportsStorage.read();
+    }
+
+    syncCreationSettings();
+    autofillReporter();
+    document.getElementById('priority_select').addEventListener('change', updateReporterNameRequirement);
+    window.addEventListener('storage', event => {
+      if (event.key === 'tvu_current_user' || event.key === null) autofillReporter();
+      if (event.key === 'tvu_settings') syncCreationSettings();
+    });
+
+    const categorySelect = document.getElementById('category_select');
+    const categoryPicker = document.getElementById('categoryPicker');
+    categoryPicker.innerHTML = `
+      <button class="building-picker-trigger" id="categoryPickerTrigger" type="button" role="combobox"
+        aria-labelledby="categoryLabel categoryPickerValue" aria-haspopup="listbox" aria-expanded="false"
+        aria-controls="categoryPickerMenu" aria-required="true">
+        <span id="categoryPickerValue" class="placeholder">-- Vui lòng chọn danh mục --</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="building-picker-menu" id="categoryPickerMenu" role="listbox" aria-labelledby="categoryLabel"></div>`;
+    const categoryTrigger = categoryPicker.querySelector('.building-picker-trigger');
+    const categoryValue = categoryPicker.querySelector('#categoryPickerValue');
+    const categoryMenu = categoryPicker.querySelector('.building-picker-menu');
+    const categoryOptions = [];
+    let activeCategoryIndex = -1;
+
+    Array.from(categorySelect.options).filter(option => option.value).forEach((option, index) => {
+      const optionButton = document.createElement('button');
+      optionButton.className = 'building-picker-option';
+      optionButton.type = 'button';
+      optionButton.setAttribute('role', 'option');
+      optionButton.dataset.value = option.value;
+      optionButton.id = `category-option-${index}`;
+      optionButton.textContent = option.textContent.trim();
+      optionButton.setAttribute('aria-selected', 'false');
+      categoryMenu.appendChild(optionButton);
+      categoryOptions.push(optionButton);
+    });
+
+    function updateActiveCategoryOption() {
+      categoryOptions.forEach((option, index) => {
+        option.classList.toggle('is-active', index === activeCategoryIndex);
+        if (index === activeCategoryIndex) {
+          categoryTrigger.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      if (activeCategoryIndex < 0) categoryTrigger.removeAttribute('aria-activedescendant');
+    }
+
+    function closeCategoryPicker(returnFocus) {
+      categoryPicker.classList.remove('is-open');
+      categoryTrigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) categoryTrigger.focus();
+    }
+
+    function openCategoryPicker(index) {
+      categoryPicker.classList.add('is-open');
+      categoryTrigger.setAttribute('aria-expanded', 'true');
+      activeCategoryIndex = index;
+      updateActiveCategoryOption();
+    }
+
+    function selectCategory(option) {
+      categorySelect.value = option.dataset.value;
+      categoryValue.textContent = option.textContent;
+      categoryValue.classList.remove('placeholder');
+      categoryOptions.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+      categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      closeCategoryPicker(true);
+    }
+
+    categoryTrigger.addEventListener('click', () => {
+      if (categoryPicker.classList.contains('is-open')) {
+        closeCategoryPicker(false);
       } else {
-        alert(res.message);
+        const selectedIndex = categoryOptions.findIndex(option => option.dataset.value === categorySelect.value);
+        openCategoryPicker(selectedIndex >= 0 ? selectedIndex : 0);
       }
     });
+    categoryOptions.forEach((option, index) => {
+      option.addEventListener('click', () => selectCategory(option));
+      option.addEventListener('pointermove', () => {
+        activeCategoryIndex = index;
+        updateActiveCategoryOption();
+      });
+    });
+    categoryTrigger.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const isOpen = categoryPicker.classList.contains('is-open');
+        const selectedIndex = categoryOptions.findIndex(option => option.dataset.value === categorySelect.value);
+        const startIndex = isOpen
+          ? activeCategoryIndex
+          : selectedIndex >= 0
+            ? selectedIndex
+            : (event.key === 'ArrowDown' ? -1 : 0);
+        const nextIndex = (startIndex + (event.key === 'ArrowDown' ? 1 : -1) + categoryOptions.length) % categoryOptions.length;
+        openCategoryPicker(nextIndex);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (categoryPicker.classList.contains('is-open') && activeCategoryIndex >= 0) {
+          selectCategory(categoryOptions[activeCategoryIndex]);
+        } else {
+          openCategoryPicker(0);
+        }
+      } else if (event.key === 'Escape' && categoryPicker.classList.contains('is-open')) {
+        event.preventDefault();
+        closeCategoryPicker(false);
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        openCategoryPicker(event.key === 'Home' ? 0 : categoryOptions.length - 1);
+      }
+    });
+
+    const buildingSelect = document.getElementById('building_select');
+    const buildingPicker = document.createElement('div');
+    buildingPicker.className = 'building-picker';
+    buildingPicker.innerHTML = `
+      <button class="building-picker-trigger" id="buildingPickerTrigger" type="button" role="combobox"
+        aria-labelledby="buildingLabel buildingPickerValue" aria-haspopup="listbox" aria-expanded="false"
+        aria-controls="buildingPickerMenu" aria-required="true">
+        <span id="buildingPickerValue" class="placeholder">-- Vui lòng chọn tòa nhà --</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="building-picker-menu" id="buildingPickerMenu" role="listbox" aria-labelledby="buildingLabel"></div>`;
+    buildingSelect.parentNode.insertBefore(buildingPicker, buildingSelect);
+    const buildingTrigger = buildingPicker.querySelector('.building-picker-trigger');
+    const buildingValue = buildingPicker.querySelector('#buildingPickerValue');
+    const buildingMenu = buildingPicker.querySelector('.building-picker-menu');
+    const buildingOptions = [];
+    let activeBuildingIndex = -1;
+
+    Array.from(buildingSelect.children).forEach(item => {
+      if (item instanceof HTMLOptGroupElement) {
+        const groupLabel = document.createElement('div');
+        groupLabel.className = 'building-picker-group';
+        groupLabel.textContent = item.label;
+        groupLabel.setAttribute('role', 'presentation');
+        buildingMenu.appendChild(groupLabel);
+        Array.from(item.children).forEach(option => addBuildingOption(option));
+      } else if (item instanceof HTMLOptionElement && item.value) {
+        addBuildingOption(item);
+      }
+    });
+
+    function addBuildingOption(option) {
+      const optionButton = document.createElement('button');
+      optionButton.className = 'building-picker-option';
+      optionButton.type = 'button';
+      optionButton.setAttribute('role', 'option');
+      optionButton.dataset.value = option.value;
+      optionButton.id = `building-option-${buildingOptions.length}`;
+      optionButton.textContent = option.textContent.trim();
+      optionButton.setAttribute('aria-selected', 'false');
+      buildingMenu.appendChild(optionButton);
+      buildingOptions.push(optionButton);
+    }
+
+    function closeBuildingPicker(returnFocus) {
+      buildingPicker.classList.remove('is-open');
+      buildingTrigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) buildingTrigger.focus();
+    }
+
+    function openBuildingPicker(index) {
+      buildingPicker.classList.add('is-open');
+      buildingTrigger.setAttribute('aria-expanded', 'true');
+      activeBuildingIndex = index;
+      updateActiveBuildingOption();
+    }
+
+    function updateActiveBuildingOption() {
+      buildingOptions.forEach((option, index) => {
+        option.classList.toggle('is-active', index === activeBuildingIndex);
+        if (index === activeBuildingIndex) {
+          buildingTrigger.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      if (activeBuildingIndex < 0) buildingTrigger.removeAttribute('aria-activedescendant');
+    }
+
+    function selectBuilding(option) {
+      buildingSelect.value = option.dataset.value;
+      buildingValue.textContent = option.textContent;
+      buildingValue.classList.remove('placeholder');
+      buildingOptions.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+      closeBuildingPicker(true);
+    }
+
+    const DEFAULT_LOCATION = [9.9231, 106.3402];
+    const locationCoordsInput = document.getElementById('location_coords');
+    const gpsStatus = document.getElementById('gpsStatus');
+    let locationMap = null;
+    let locationMarker = null;
+
+    function updateLocationCoordinates(position) {
+      locationCoordsInput.value = `${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}`;
+    }
+
+    function moveLocationMarker(position) {
+      updateLocationCoordinates(position);
+      if (locationMarker) locationMarker.setLatLng(position);
+    }
+
+    updateLocationCoordinates({ lat: DEFAULT_LOCATION[0], lng: DEFAULT_LOCATION[1] });
+    if (window.L) {
+      try {
+        locationMap = L.map('locationMap').setView(DEFAULT_LOCATION, 17);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19
+        }).addTo(locationMap);
+        locationMarker = L.marker(DEFAULT_LOCATION, { draggable: true }).addTo(locationMap);
+        locationMap.on('click', event => {
+          moveLocationMarker(event.latlng);
+          gpsStatus.textContent = 'Đã cập nhật vị trí theo điểm bạn chọn trên bản đồ.';
+        });
+        locationMarker.on('dragend', () => {
+          moveLocationMarker(locationMarker.getLatLng());
+          gpsStatus.textContent = 'Đã cập nhật tọa độ ghim.';
+        });
+        locationMap.whenReady(() => {
+          window.setTimeout(() => locationMap.invalidateSize(), 0);
+        });
+      } catch (error) {
+        console.error('Không thể khởi tạo bản đồ chọn vị trí:', error);
+        gpsStatus.textContent = 'Không thể khởi tạo bản đồ. Bạn vẫn có thể nhập tòa nhà và phòng thủ công.';
+      }
+    } else {
+      gpsStatus.textContent = 'Không tải được thư viện bản đồ. Vui lòng kiểm tra kết nối mạng hoặc chọn tòa nhà thủ công.';
+    }
+
+    const gpsButton = document.getElementById('gpsButton');
+    gpsButton.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        gpsStatus.textContent = 'Trình duyệt này chưa hỗ trợ định vị. Vui lòng chọn tòa nhà thủ công.';
+        return;
+      }
+
+      gpsButton.disabled = true;
+      gpsButton.classList.add('is-loading');
+      gpsButton.querySelector('i').className = 'fa-solid fa-spinner';
+      gpsButton.querySelector('span').textContent = 'Đang xác định vị trí...';
+      gpsStatus.textContent = 'Vui lòng cho phép trình duyệt truy cập vị trí của bạn.';
+
+      const finishGpsRequest = () => {
+        gpsButton.disabled = false;
+        gpsButton.classList.remove('is-loading');
+        gpsButton.querySelector('i').className = 'fa-solid fa-location-crosshairs';
+        gpsButton.querySelector('span').textContent = 'Lấy vị trí của tôi';
+      };
+
+      if (!window.isSecureContext) {
+        gpsStatus.textContent = 'Định vị cần trang HTTPS hoặc localhost. Vui lòng chọn tòa nhà thủ công.';
+        finishGpsRequest();
+        return;
+      }
+
+      try {
+        navigator.geolocation.getCurrentPosition(position => {
+          const { latitude, longitude } = position.coords;
+          const currentLocation = { lat: latitude, lng: longitude };
+          moveLocationMarker(currentLocation);
+          if (locationMap) {
+            locationMap.flyTo([latitude, longitude], Math.max(locationMap.getZoom(), 18), { duration: 1.2 });
+          }
+
+          // GPS chỉ xác định tọa độ, không đủ chính xác để tự chọn một tòa nhà cụ thể.
+          gpsStatus.textContent = 'Đã ghim vị trí GPS trên bản đồ. Vui lòng chọn đúng khu, tòa nhà và phòng bên trên.';
+          finishGpsRequest();
+        }, error => {
+          const messages = {
+            1: 'Bạn chưa cấp quyền truy cập vị trí. Bạn vẫn có thể chọn ghim trên bản đồ hoặc chọn tòa nhà thủ công.',
+            2: 'Chưa xác định được vị trí. Vui lòng thử lại hoặc chọn ghim trên bản đồ.',
+            3: 'Định vị mất quá nhiều thời gian. Vui lòng thử lại hoặc chọn ghim trên bản đồ.'
+          };
+          gpsStatus.textContent = messages[error.code] || 'Không thể lấy vị trí. Vui lòng chọn ghim trên bản đồ.';
+          finishGpsRequest();
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+      } catch (error) {
+        console.error('Không thể yêu cầu vị trí hiện tại:', error);
+        gpsStatus.textContent = 'Không thể khởi động định vị. Vui lòng chọn tòa nhà thủ công.';
+        finishGpsRequest();
+      }
+    });
+
+    buildingTrigger.addEventListener('click', () => {
+      if (buildingPicker.classList.contains('is-open')) {
+        closeBuildingPicker(false);
+      } else {
+        const selectedIndex = buildingOptions.findIndex(option => option.dataset.value === buildingSelect.value);
+        openBuildingPicker(selectedIndex >= 0 ? selectedIndex : 0);
+      }
+    });
+    buildingOptions.forEach((option, index) => {
+      option.addEventListener('click', () => selectBuilding(option));
+      option.addEventListener('pointermove', () => {
+        activeBuildingIndex = index;
+        updateActiveBuildingOption();
+      });
+    });
+    buildingTrigger.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const isOpen = buildingPicker.classList.contains('is-open');
+        const selectedIndex = buildingOptions.findIndex(option => option.dataset.value === buildingSelect.value);
+        const startIndex = isOpen
+          ? activeBuildingIndex
+          : selectedIndex >= 0
+            ? selectedIndex
+            : (event.key === 'ArrowDown' ? -1 : 0);
+        const nextIndex = (startIndex + (event.key === 'ArrowDown' ? 1 : -1) + buildingOptions.length) % buildingOptions.length;
+        openBuildingPicker(nextIndex);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (buildingPicker.classList.contains('is-open') && activeBuildingIndex >= 0) {
+          selectBuilding(buildingOptions[activeBuildingIndex]);
+        } else {
+          openBuildingPicker(0);
+        }
+      } else if (event.key === 'Escape' && buildingPicker.classList.contains('is-open')) {
+        event.preventDefault();
+        closeBuildingPicker(false);
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        openBuildingPicker(event.key === 'Home' ? 0 : buildingOptions.length - 1);
+      }
+    });
+    buildingMenu.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        activeBuildingIndex = (activeBuildingIndex + (event.key === 'ArrowDown' ? 1 : -1) + buildingOptions.length) % buildingOptions.length;
+        updateActiveBuildingOption();
+      } else if (event.key === 'Enter' && activeBuildingIndex >= 0) {
+        event.preventDefault();
+        selectBuilding(buildingOptions[activeBuildingIndex]);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeBuildingPicker(true);
+      } else if (event.key === 'Tab') {
+        closeBuildingPicker(false);
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!buildingPicker.contains(event.target)) closeBuildingPicker(false);
+      if (!categoryPicker.contains(event.target)) closeCategoryPicker(false);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navbar.classList.contains('is-menu-open')) {
+        navbar.classList.remove('is-menu-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'Mở menu điều hướng');
+        navToggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+        navToggle.focus();
+      }
+    });
+
+    const imageInput = document.getElementById('image_input');
+    const customCategoryGroup = document.getElementById('customCategoryGroup');
+    const customCategoryInput = document.getElementById('custom_category_input');
+    categorySelect.addEventListener('change', () => {
+      const needsCustomCategory = categorySelect.value === 'Sự cố khác';
+      customCategoryGroup.hidden = !needsCustomCategory;
+      customCategoryInput.required = needsCustomCategory;
+      if (!needsCustomCategory) customCategoryInput.value = '';
+    });
+
+    const uploadArea = document.querySelector('.upload-area');
+    imageInput.addEventListener('change', event => processImageFiles(event.target.files));
+    ['dragenter', 'dragover'].forEach(eventName => {
+      uploadArea.addEventListener(eventName, event => {
+        event.preventDefault();
+        uploadArea.classList.add('is-dragging');
+      });
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      uploadArea.addEventListener(eventName, event => {
+        event.preventDefault();
+        uploadArea.classList.remove('is-dragging');
+      });
+    });
+    uploadArea.addEventListener('drop', event => {
+      processImageFiles(event.dataTransfer.files);
+    });
+
+    function showSuccessToast(reportId) {
+      const toast = document.getElementById('successToast');
+      document.getElementById('successToastMessage').textContent =
+        `Đã tiếp nhận phản ánh sự cố. Mã hồ sơ: #${reportId}`;
+      toast.setAttribute('aria-hidden', 'false');
+      toast.classList.add('is-visible');
+      window.setTimeout(() => window.location.assign('../index.html'), 2500);
+    }
+
+    document.getElementById('formGuiPhanAnh').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!currentUser && !creationSettings.allowGuestReport) {
+        showFormFeedback('Vui lòng đăng nhập để gửi phản ánh.', 'error');
+        updateReportSubmitAccess();
+        return;
+      }
+      if (isProcessingImages) {
+        showFormFeedback('Vui lòng chờ xử lý ảnh minh chứng trước khi gửi.');
+        return;
+      }
+      if (!categorySelect.value) {
+        showFormFeedback('Vui lòng chọn danh mục sự cố.');
+        categoryTrigger.focus();
+        return;
+      }
+      if (!buildingSelect.value) {
+        showFormFeedback('Vui lòng chọn Khu / Tòa nhà xảy ra sự cố.');
+        buildingTrigger.focus();
+        return;
+      }
+      updateReporterNameRequirement();
+      const submittedReporterName = document.getElementById('reporter_name').value.trim();
+      if (!submittedReporterName && (currentUser || document.getElementById('priority_select').value !== 'Khẩn cấp')) {
+        showFormFeedback('Vui lòng nhập họ tên người phản ánh. Với sự cố khẩn cấp, khách có thể để trống để gửi ẩn danh.');
+        document.getElementById('reporter_name').focus();
+        return;
+      }
+      if (!form.reportValidity()) return;
+
+      const button = form.querySelector('button[type="submit"]');
+      const originalButtonContent = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> 🚀 Đang xử lý hệ thống...';
+      form.classList.add('is-submitting');
+      let reportId;
+      try {
+        const currentList = readReports();
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) +
+          ' ' + now.toLocaleDateString('vi-VN');
+        const roleSelect = document.getElementById('reporter_role');
+        const role = roleSelect.options[roleSelect.selectedIndex].text;
+        const coordinates = locationCoordsInput.value.trim();
+        const reporterName = submittedReporterName || 'Khách / Người dùng ẩn danh';
+        const category = categorySelect.value === 'Sự cố khác'
+          ? `Sự cố khác - ${customCategoryInput.value.trim()}`
+          : categorySelect.value;
+        const newReport = {
+          id: createReportId(currentList),
+          title: document.getElementById('title_input').value.trim(),
+          location: document.getElementById('building_select').value + ' - ' +
+            document.getElementById('room_input').value.trim(),
+          coordinates,
+          locationCoords: coordinates,
+          description: document.getElementById('desc_input').value.trim(),
+          reporter: `${reporterName} (${role})`,
+          reporterName,
+          userCode: currentUser ? String(currentUser.userCode || currentUser.user_code || '') : '',
+          category,
+          priority: document.getElementById('priority_select').value,
+          status: 'Tiếp nhận',
+          technician: '',
+          createdAt: timeString,
+          images: uploadedImagesBase64.map(image => image.data)
+        };
+
+        reportId = newReport.id;
+        currentList.unshift(newReport);
+        window.TvuReportsStorage.write(currentList);
+      } catch (error) {
+        console.error('Không thể lưu phản ánh:', error);
+        showFormFeedback(error.message || 'Không thể lưu phản ánh. Vui lòng thử lại.');
+        button.disabled = false;
+        button.innerHTML = originalButtonContent;
+        form.classList.remove('is-submitting');
+        return;
+      }
+
+      button.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã tiếp nhận';
+      showSuccessToast(reportId);
+    });
+  </script>
+  <!-- Đăng ký Service Worker để trình duyệt nhận diện ứng dụng PWA. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
   </script>
 </body>
 </html>

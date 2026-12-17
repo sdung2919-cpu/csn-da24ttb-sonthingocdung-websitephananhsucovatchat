@@ -24,7 +24,7 @@ exports.getStats = async (req, res) => {
 exports.assignTechnician = async (req, res) => {
   try {
     const { report_id, technician_id, note } = req.body;
-    const adminId = req.user ? req.user.id : 1;
+    const adminId = req.user.id;
 
     const [existing] = await db.query('SELECT id FROM assignments WHERE report_id = ?', [report_id]);
     if (existing.length > 0) {
