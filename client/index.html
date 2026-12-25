@@ -477,7 +477,6 @@
       .sidebar-toggle { display: none; }
       .mobile-menu-toggle { display: inline-grid; }
       .topbar { height: 64px; min-height: 64px; padding: 8px 15px; }
-      .account-copy { display: none; }
       .welcome-line { align-items: flex-start; flex-direction: column; }
       .hero-banner { min-height: 260px; grid-template-columns: minmax(0, 1fr); }
       .process-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
@@ -485,6 +484,7 @@
       .process-step:nth-child(3), .process-step:nth-child(4) { border-top: 1px solid var(--line); padding-top: 14px; }
     }
     @media (max-width: 520px) {
+      .topbar-context { display: none; }
       .content-wrap { padding-top: 22px; }
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .stat-card { min-height: 90px; gap: 9px; padding: 12px; }
@@ -551,12 +551,12 @@
         </div>
       </div>
       <div class="account-area">
-        <div class="account-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
-        <div class="account-copy">
-          <strong id="accountName">Khách truy cập</strong>
-          <span id="accountRole">Chưa đăng nhập</span>
+        <div class="account-avatar shrink-0" aria-hidden="true"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
+        <div class="account-copy min-w-0">
+          <strong class="max-w-[120px] truncate text-xs font-bold text-white sm:max-w-[200px] sm:text-sm" id="accountName">Khách truy cập</strong>
+          <span class="header-account-role truncate text-[11px] text-white/80" id="accountRole">Chưa đăng nhập</span>
         </div>
-        <a class="account-action" id="accountAction" href="login.html">Đăng nhập</a>
+        <a class="account-action whitespace-nowrap" id="accountAction" href="login.html">Đăng nhập</a>
       </div>
     </header>
 
@@ -574,7 +574,7 @@
           <span class="hero-tag"><i class="fa-solid fa-bolt" aria-hidden="true"></i> SỐ HÓA QUY TRÌNH HỖ TRỢ</span>
           <h2 id="heroTitle">Cùng xây dựng môi trường học tập an toàn, tiện nghi</h2>
           <p>Gửi phản ánh sự cố nhanh chóng, theo dõi tiến độ minh bạch và giúp nhà trường kịp thời cải thiện cơ sở vật chất.</p>
-          <a class="primary-action" id="heroReportLink" href="login.html">
+          <a class="primary-action" id="heroReportLink" href="student/create-report.html">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
             <span id="heroReportLabel">Gửi phản ánh sự cố</span>
           </a>
@@ -605,7 +605,7 @@
             <div><span class="stat-label">Đã hoàn thành</span><strong class="stat-value" id="statCompleted">0</strong></div>
           </article>
         </div>
-        <p id="statsError" role="status" hidden style="margin: 9px 0 0; color: #b91c1c; font-size: 11px;">Không thể đọc số liệu phản ánh trên trình duyệt.</p>
+        <p id="statsError" role="status" hidden style="margin: 9px 0 0; color: #b91c1c; font-size: 11px;">Không thể đọc số liệu phản ánh từ máy chủ.</p>
       </section>
 
       <section aria-labelledby="actionsHeading">
@@ -615,7 +615,7 @@
           </div>
         </div>
         <div class="quick-grid">
-          <a class="quick-card" id="quickReportLink" href="login.html">
+          <a class="quick-card" id="quickReportLink" href="student/create-report.html">
             <span class="quick-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
             <strong id="quickReportTitle">Gửi báo hỏng thiết bị</strong>
             <span id="quickReportDescription">Gửi thông tin và ảnh minh chứng sự cố.</span>
@@ -751,10 +751,10 @@
     </footer>
   </main>
 
+  <script src="./js/api.js"></script>
   <script src="./js/report-storage.js"></script>
   <script src="./js/tvu-settings.js"></script>
   <script>
-    const REPORTS_KEY = window.TvuReportsStorage.KEY;
     const USER_KEY = 'user';
     const roleNames = {
       student: 'Sinh viên',
@@ -787,11 +787,15 @@
       historyNavLink.hidden = !['student', 'lecturer', 'sinh viên', 'giảng viên'].includes(roleCode);
       document.getElementById('userGreeting').textContent = name ? `Xin chào, ${name}` : 'Xin chào, bạn';
       document.getElementById('userRole').textContent = role || 'Cổng thông tin CSVC - TVU';
-      document.getElementById('accountName').textContent = name || 'Khách truy cập';
-      document.getElementById('accountRole').textContent = role || 'Chưa đăng nhập';
 
+      const accountNameEl = document.getElementById('accountName');
+      const accountRoleEl = document.getElementById('accountRole');
       const accountAction = document.getElementById('accountAction');
-      if (user) {
+
+      const isLoggedIn = Boolean(user);
+      accountNameEl.textContent = name || 'Khách truy cập';
+      accountRoleEl.textContent = role || 'Chưa đăng nhập';
+      if (isLoggedIn) {
         accountAction.href = '#';
         accountAction.textContent = 'Đăng xuất';
         accountAction.setAttribute('aria-label', 'Đăng xuất tài khoản');
@@ -819,7 +823,7 @@
         accountAction.onclick = null;
       }
 
-      const reportUrl = user ? 'student/create-report.html' : 'login.html';
+      const reportUrl = 'student/create-report.html';
       document.getElementById('heroReportLink').href = reportUrl;
       document.getElementById('quickReportLink').href = reportUrl;
       document.getElementById('heroReportLabel').textContent = 'Gửi phản ánh sự cố';
@@ -834,14 +838,40 @@
       }
     }
 
-    function updateReportStats() {
+    function normalizeReportStatus(status) {
+      const value = String(status || '').trim().toLocaleLowerCase('vi');
+      if (['tiếp nhận', 'chờ duyệt', 'chờ xử lý', 'received', 'pending'].includes(value)) return 'received';
+      if (['đang xử lý', 'đã phân công', 'assigned', 'in_progress', 'in progress'].includes(value)) return 'in_progress';
+      if (['hoàn thành', 'đã hoàn thành', 'đã xử lý', 'hoàn tất', 'completed', 'complete'].includes(value)) return 'completed';
+      return '';
+    }
+
+    async function updateReportStats() {
       const errorMessage = document.getElementById('statsError');
       try {
-        const reports = window.TvuReportsStorage.read();
+        let serverReports = [];
+        let serverError = null;
+        try {
+          const response = await API.get('/api/reports');
+          if (!response.success || !Array.isArray(response.data)) {
+            throw new Error(response.message || 'Máy chủ trả về dữ liệu phản ánh không hợp lệ.');
+          }
+          serverReports = response.data;
+        } catch (err) {
+          serverError = err;
+        }
 
-        const receivedCount = reports.filter(report => report.status === 'Tiếp nhận').length;
-        const inProgressCount = reports.filter(report => report.status === 'Đang xử lý').length;
-        const completedCount = reports.filter(report => report.status === 'Hoàn thành').length;
+        const reports = window.TvuReportsStorage && typeof window.TvuReportsStorage.mergeServerAndLocalReports === 'function'
+          ? window.TvuReportsStorage.mergeServerAndLocalReports(serverReports).merged
+          : serverReports;
+
+        if (serverError && !reports.length) {
+          throw serverError;
+        }
+
+        const receivedCount = reports.filter(report => normalizeReportStatus(report.status) === 'received').length;
+        const inProgressCount = reports.filter(report => normalizeReportStatus(report.status) === 'in_progress').length;
+        const completedCount = reports.filter(report => normalizeReportStatus(report.status) === 'completed').length;
         document.getElementById('statTotal').textContent = reports.length;
         document.getElementById('statReceived').textContent = receivedCount;
         document.getElementById('statInProgress').textContent = inProgressCount;
@@ -942,7 +972,9 @@
       updateReportStats();
     });
     window.addEventListener('storage', event => {
-      if (event.key === REPORTS_KEY || event.key === 'tvu_csvc_reports' || event.key === null) updateReportStats();
+      if (event.key === 'tvu_reports' || event.key === 'tvu_csvc_reports' || event.key === null) {
+        updateReportStats();
+      }
       if (event.key === 'tvu_settings') {
         try {
           window.TvuSettings.applyToPage(document);

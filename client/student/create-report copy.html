@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2FA4E7">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>CSVC - TVU | Gửi Phản Ánh Sự Cố</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #f3f4f6;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .navbar {
+      background-color: #FFE500;
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .navbar .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      text-decoration: none;
+    }
+    .navbar .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .navbar .nav-links a {
+      color: #111827;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .navbar .nav-links a:hover {
+      text-decoration: underline;
+    }
+    .form-wrapper {
+      max-width: 850px;
+      margin: 28px auto;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+      overflow: hidden;
+    }
+    .form-header {
+      background-color: #FFE500;
+      padding: 20px 32px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .form-header h2 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: #111827;
+    }
+    .form-header p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .form-container {
+      padding: 32px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #FFE500;
+      padding-bottom: 8px;
+      margin-top: 28px;
+      margin-bottom: 18px;
+      display: inline-block;
+    }
+    .section-title:first-child {
+      margin-top: 0;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .form-label span.required {
+      color: #dc2626;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #1f2937;
+      box-sizing: border-box;
+      background-color: #fff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #FFE500;
+      box-shadow: 0 0 0 3px rgba(255, 229, 0, 0.25);
+    }
+    .form-text {
+      font-size: 12.5px;
+      color: #6b7280;
+      margin-top: 5px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .col {
+      flex: 1;
+      min-width: 250px;
+    }
+    .upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      border: 1px dashed #9ca3af;
+      border-radius: 6px;
+      background-color: #f9fafb;
+      cursor: pointer;
+    }
+    .upload-area:hover {
+      background-color: #f3f4f6;
+      border-color: #FFE500;
+    }
+    .preview-list {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-item {
+      width: 90px;
+      height: 90px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn-back {
+      padding: 13px 20px;
+      background-color: #f3f4f6;
+      color: #374151;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-back:hover {
+      background-color: #e5e7eb;
+    }
+    .btn-submit {
+      flex: 1;
+      padding: 13px 20px;
+      background-color: #FFE500;
+      color: #111827;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background-color: #e6ce00;
+    }
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e7ebf1;
+      --yellow: #ffe500;
+    }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, rgba(255, 229, 0, .13), transparent 28rem),
+        #f6f7fa;
+    }
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 12px max(20px, calc((100% - 1120px) / 2));
+    }
+    .navbar .brand { display: inline-flex; align-items: center; gap: 9px; }
+    .navbar .nav-links a { padding: 8px 10px; border-radius: 8px; }
+    .navbar .nav-links a:hover { background: rgba(17, 24, 39, .08); text-decoration: none; }
+    .page-shell { padding: 28px 20px 56px; }
+    .form-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      border: 1px solid #e9edf3;
+      border-radius: 18px;
+      box-shadow: 0 18px 55px rgba(27, 38, 59, .08);
+    }
+    .form-header {
+      padding: 30px 36px;
+      background: linear-gradient(120deg, #fff 35%, #fffbea);
+      border-top: 5px solid var(--yellow);
+    }
+    .form-header h2 { font-size: 23px; line-height: 1.35; }
+    .form-header p { max-width: 680px; color: var(--muted); line-height: 1.6; }
+    .form-container { padding: 28px 36px 36px; }
+    .intro-note {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      margin: 0 0 20px;
+      padding: 13px 15px;
+      border: 1px solid #f3e7a2;
+      border-radius: 11px;
+      background: #fffdf2;
+      color: #5e5300;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .report-card {
+      position: relative;
+      margin: 0 0 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 5px 16px rgba(27, 38, 59, .035);
+      animation: card-in .5s both;
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+    .report-card:hover {
+      border-color: #eadb65;
+      box-shadow: 0 9px 24px rgba(27, 38, 59, .07);
+      transform: translateY(-2px);
+    }
+    .report-card:not(:last-of-type)::after {
+      position: absolute;
+      bottom: -19px;
+      left: 39px;
+      z-index: 1;
+      width: 2px;
+      height: 18px;
+      background: linear-gradient(var(--yellow), #f0f1f4);
+      content: "";
+    }
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+    .card-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border-radius: 13px;
+      background: #fff7bf;
+      color: #665800;
+    }
+    .card-icon svg { width: 23px; height: 23px; }
+    .card-heading h3 { margin: 0 0 3px; font-size: 15px; }
+    .card-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .form-group { min-width: 0; margin-bottom: 0; }
+    .form-group-full { grid-column: 1 / -1; }
+    .form-label { margin-bottom: 7px; color: #344054; font-size: 13px; }
+    .form-control {
+      min-height: 45px;
+      border-color: #dce2eb;
+      border-radius: 9px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .form-control:focus {
+      border-color: #c4a900;
+      box-shadow: 0 0 0 3px rgba(255, 229, 0, .2);
+    }
+    textarea.form-control { min-height: 112px; resize: vertical; }
+    .form-text { font-style: normal; font-size: 12px; }
+    .location-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 11px; }
+    .gps-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #e7d34a;
+      border-radius: 8px;
+      background: #fffbea;
+      color: #4a4100;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .gps-button:hover { background: #fff3a7; transform: translateY(-1px); }
+    .gps-button:disabled { cursor: wait; opacity: .7; }
+    .gps-button.is-loading i { animation: spin .8s linear infinite; }
+    .gps-status { color: var(--muted); font-size: 12px; }
+    .upload-area {
+      min-height: 155px;
+      padding: 22px;
+      border: 1.5px dashed #c5ccd7;
+      border-radius: 12px;
+      background: #fafbfc;
+      text-align: center;
+      transition: background .2s, border-color .2s, box-shadow .2s;
+    }
+    .upload-area:hover { border-color: #d1b900; background: #fffdf1; }
+    .upload-area.is-dragging {
+      border-color: #c3a500;
+      background: #fff9ce;
+      box-shadow: 0 0 0 4px rgba(255, 229, 0, .18);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    .upload-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      background: #fff2a1;
+      color: #665800;
+      font-size: 17px;
+    }
+    .upload-action { color: #263248; font-size: 13px; font-weight: 700; }
+    .upload-help { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .preview-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .preview-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; }
+    .preview-item { display: block; width: 100%; height: 112px; object-fit: cover; }
+    .preview-name { overflow: hidden; padding: 7px 9px; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-remove {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    }
+    .form-feedback {
+      display: none;
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+    }
+    .form-feedback.is-visible { display: block; }
+    .action-buttons { margin-top: 23px; }
+    .btn-back, .btn-submit { min-height: 48px; border-radius: 9px; }
+    .btn-submit { box-shadow: 0 5px 13px rgba(202, 174, 0, .2); transition: transform .18s, box-shadow .18s, opacity .18s; }
+    .btn-submit:hover { background: #f2d900; box-shadow: 0 8px 17px rgba(202, 174, 0, .27); transform: translateY(-1px); }
+    form.is-submitting .report-card { pointer-events: none; }
+    form.is-submitting .action-buttons { opacity: .7; }
+    .success-dialog { width: min(440px, calc(100% - 32px)); padding: 30px; border: 0; border-radius: 18px; text-align: center; box-shadow: 0 20px 70px rgba(15, 23, 42, .25); }
+    .success-dialog::backdrop { background: rgba(15, 23, 42, .48); backdrop-filter: blur(3px); }
+    .success-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 15px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 27px; }
+    .success-dialog h3 { margin: 0 0 8px; }
+    .success-dialog p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .success-dialog button { margin-top: 21px; padding: 11px 20px; border: 0; border-radius: 8px; background: var(--yellow); color: #111827; font-weight: 700; cursor: pointer; }
+    @keyframes card-in { from { transform: translateY(14px); } to { transform: translateY(0); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(255, 229, 0, .12); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 700px) {
+      .navbar { align-items: flex-start; flex-direction: column; padding: 12px 18px; gap: 8px; }
+      .navbar .nav-links { gap: 2px; }
+      .navbar .nav-links a { padding: 7px 8px; font-size: 12px; }
+      .page-shell { padding: 17px 12px 32px; }
+      .form-wrapper { border-radius: 14px; }
+      .form-header { padding: 23px 20px; }
+      .form-header h2 { font-size: 19px; }
+      .form-container { padding: 18px 15px 24px; }
+      .report-card { padding: 17px 14px; }
+      .form-grid { grid-template-columns: 1fr; gap: 15px; }
+      .form-group-full { grid-column: auto; }
+      .report-card:not(:last-of-type)::after { left: 31px; }
+      .action-buttons { flex-direction: column-reverse; }
+      .btn-back { justify-content: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/tvu-theme.css">
+  <!-- Khai báo manifest và chế độ cài đặt PWA cho iOS. -->
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../images/csvc-report-app-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSVC TVU">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="../index.html" class="brand"><i class="fa-solid fa-wrench" aria-hidden="true"></i> CSVC - TVU</a>
+    <div class="nav-links">
+      <a href="../index.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Về trang chủ</a>
+      <a href="create-report.html" aria-current="page"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Gửi phản ánh</a>
+      <a href="../admin/reports.html"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Khu vực Quản trị (Admin)</a>
+    </div>
+  </nav>
+  <main class="page-shell">
+    <div class="form-wrapper">
+      <header class="form-header">
+        <h2><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Cùng TVU chăm sóc cơ sở vật chất</h2>
+        <p>Chỉ vài thông tin ngắn là đội ngũ nhà trường có thể tiếp nhận và xử lý sự cố nhanh hơn.</p>
+      </header>
+      <div class="form-container">
+        <p class="intro-note"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span>Mô tả càng cụ thể, hỗ trợ càng nhanh. Bạn có thể thêm tối đa 3 ảnh để đội ngũ kỹ thuật dễ hình dung tình trạng.</span></p>
+        <div id="formFeedback" class="form-feedback" role="alert" aria-live="polite"></div>
+        <form id="formGuiPhanAnh">
+          <section class="report-card" aria-labelledby="reporterHeading">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span>
+              <div><h3 id="reporterHeading">Người báo cáo</h3><p>Cho chúng mình biết ai đang gửi phản ánh nhé.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="reporter_name">Họ tên <span class="required">*</span></label>
+                <input type="text" id="reporter_name" class="form-control" required value="Sơn Thị Ngọc Dung" placeholder="Nhập họ tên của bạn">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reporter_role">Vai trò</label>
+                <select id="reporter_role" class="form-control"><option value="Sinh viên">Sinh viên</option><option value="Giảng viên">Giảng viên / Cán bộ</option></select>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-card" aria-labelledby="incidentHeading">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5-5L7.5 3.5l3 3-4 4-3-3-2.2 2.2a4 4 0 0 0 5 5l9.4 9.4a2.1 2.1 0 0 0 3-3z" transform="translate(2 1) scale(.86)"/></svg></span>
+              <div><h3 id="incidentHeading">Chi tiết sự cố</h3><p>Thông tin rõ ràng sẽ giúp TVU hỗ trợ bạn đúng cách.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group form-group-full">
+                <label class="form-label" for="title_input">Tiêu đề phản ánh <span class="required">*</span></label>
+                <input type="text" id="title_input" class="form-control" required placeholder="Ví dụ: Quạt trần phòng B1.205 quay yếu và kêu to...">
+                <div class="form-text">Gợi ý: nêu tên thiết bị và dấu hiệu bạn quan sát được.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="category_select">Danh mục sự cố <span class="required">*</span></label>
+                <select id="category_select" class="form-control" required>
+                  <option value="">-- Chọn danh mục phù hợp --</option>
+                  <option value="Thiết bị CNTT">Thiết bị CNTT (Máy tính, máy chiếu, mạng, âm thanh)</option>
+                  <option value="Hệ thống Điện">Hệ thống Điện (Đèn, quạt, máy lạnh, ổ cắm)</option>
+                  <option value="Hệ thống Nước">Hệ thống Nước (Ống nước, bồn rửa, thiết bị vệ sinh)</option>
+                  <option value="Cơ sở vật chất">Cơ sở vật chất khác (Bàn ghế, cửa kính, tường, bảng)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="priority_select">Mức độ ưu tiên</label>
+                <select id="priority_select" class="form-control"><option value="Bình thường">Bình thường</option><option value="Khẩn cấp">Khẩn cấp</option></select>
+                <div class="form-text">Chọn khẩn cấp nếu sự cố gây nguy hiểm hoặc ảnh hưởng buổi học.</div>
+              </div>
+              <div class="form-group form-group-full">
+                <label class="form-label" for="desc_input">Mô tả cụ thể <span class="required">*</span></label>
+                <textarea id="desc_input" class="form-control" rows="4" required placeholder="Ví dụ: Quạt vẫn chạy nhưng quay chậm, phát tiếng kêu lớn khi bật số 2..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-card" aria-labelledby="locationHeading">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+              <div><h3 id="locationHeading">Vị trí sự cố</h3><p>Để đội ngũ kỹ thuật tìm đúng nơi cần hỗ trợ.</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="building_select">Cơ sở / Tòa nhà <span class="required">*</span></label>
+                <select id="building_select" class="form-control" required>
+                  <option value="">-- Chọn tòa nhà / khu vực --</option>
+                  <option value="Khu 1 - Tòa nhà B1">Khu 1 - Tòa nhà B1</option>
+                  <option value="Khu 1 - Tòa nhà B2">Khu 1 - Tòa nhà B2</option>
+                  <option value="Khu 1 - Tòa nhà B3">Khu 1 - Tòa nhà B3</option>
+                  <option value="Khu 1 - Tòa nhà B4">Khu 1 - Tòa nhà B4</option>
+                  <option value="Khu 4 - Ký túc xá">Khu 4 - Ký túc xá</option>
+                  <option value="Thư viện">Thư viện</option>
+                </select>
+                <div class="location-actions">
+                  <button type="button" class="gps-button" id="gpsButton"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Lấy vị trí hiện tại của tôi</button>
+                  <span class="gps-status" id="gpsStatus" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="room_input">Phòng / Địa điểm cụ thể <span class="required">*</span></label>
+                <input type="text" id="room_input" class="form-control" required placeholder="Ví dụ: Phòng B1.205, hành lang lầu 2...">
+                <div class="form-text">Gợi ý GPS chỉ mang tính tham khảo; bạn vui lòng kiểm tra lại tòa nhà.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-card" aria-labelledby="photoHeading">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span>
+              <div><h3 id="photoHeading">Hình ảnh minh chứng</h3><p>Một tấm ảnh có thể giúp mô tả sự cố dễ dàng hơn.</p></div>
+            </div>
+            <div class="form-group">
+              <label class="upload-area" id="uploadArea" for="image_input">
+                <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+                <span class="upload-action">Thả ảnh vào đây hoặc nhấn để chọn</span>
+                <span class="upload-help">Tối đa 3 ảnh · JPG, PNG hoặc WebP · Ảnh sẽ được tự động tối ưu</span>
+                <input type="file" id="image_input" multiple accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+              </label>
+              <div id="previewContainer" class="preview-list" aria-live="polite"></div>
+            </div>
+          </section>
+          <div class="action-buttons">
+            <a href="../index.html" class="btn-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Về trang chủ</a>
+            <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gửi phản ánh</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <dialog class="success-dialog" id="successDialog">
+    <div class="success-mark"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+    <h3>Gửi thành công!</h3>
+    <p>Cảm ơn bạn đã góp phần làm đẹp TVU! Hệ thống sẽ đưa bạn về trang chủ.</p>
+    <button type="button" id="successContinue">Về trang chủ</button>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    const form = document.getElementById('formGuiPhanAnh');
+    const imageInput = document.getElementById('image_input');
+    const previewContainer = document.getElementById('previewContainer');
+    const feedback = document.getElementById('formFeedback');
+    const gpsButton = document.getElementById('gpsButton');
+    const gpsStatus = document.getElementById('gpsStatus');
+    const successDialog = document.getElementById('successDialog');
+    const uploadedImages = [];
+    const CAMPUS_BOUNDS = { minLat: 9.92, maxLat: 9.95, minLng: 106.33, maxLng: 106.37 };
+    let currentCoordinates = null;
+
+    function resizeAndConvertImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không thể đọc ảnh này. Vui lòng thử chọn ảnh khác.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ảnh không hợp lệ hoặc không thể xử lý.'));
+          img.onload = () => {
+            const maxWidth = 900;
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) {
+              reject(new Error('Trình duyệt không thể tối ưu ảnh này.'));
+              return;
+            }
+            context.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPreviews() {
+      previewContainer.replaceChildren();
+      uploadedImages.forEach((image, index) => {
+        const card = document.createElement('div');
+        card.className = 'preview-card';
+        const img = document.createElement('img');
+        img.src = image.data;
+        img.alt = 'Ảnh minh chứng ' + (index + 1);
+        img.className = 'preview-item';
+        const name = document.createElement('div');
+        name.className = 'preview-name';
+        name.textContent = image.name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'preview-remove';
+        remove.setAttribute('aria-label', 'Xóa ảnh ' + image.name);
+        remove.textContent = '×';
+        remove.addEventListener('click', () => {
+          uploadedImages.splice(index, 1);
+          renderPreviews();
+        });
+        card.append(img, name, remove);
+        previewContainer.appendChild(card);
+      });
+    }
+
+    async function addImages(files) {
+      const selectedImages = Array.from(files).filter(file => file.type.startsWith('image/'));
+      const remaining = 3 - uploadedImages.length;
+      if (selectedImages.length > remaining) {
+        showFeedback('Bạn chỉ có thể gửi tối đa 3 ảnh. Đã thêm ' + Math.max(remaining, 0) + ' ảnh đầu tiên.');
+      }
+      for (const file of selectedImages.slice(0, Math.max(remaining, 0))) {
+        try {
+          const data = await resizeAndConvertImage(file);
+          uploadedImages.push({ data, name: file.name });
+          renderPreviews();
+        } catch (error) {
+          showFeedback(error.message);
+        }
+      }
+      imageInput.value = '';
+    }
+
+    function showFeedback(message) {
+      feedback.textContent = message;
+      feedback.classList.add('is-visible');
+    }
+
+    imageInput.addEventListener('change', event => addImages(event.target.files));
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover', event => {
+      event.preventDefault();
+      uploadArea.classList.add('is-dragging');
+    });
+    uploadArea.addEventListener('dragleave', event => {
+      if (!uploadArea.contains(event.relatedTarget)) uploadArea.classList.remove('is-dragging');
+    });
+    uploadArea.addEventListener('drop', event => {
+      event.preventDefault();
+      uploadArea.classList.remove('is-dragging');
+      addImages(event.dataTransfer.files);
+    });
+
+    gpsButton.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        gpsStatus.textContent = 'Trình duyệt chưa hỗ trợ định vị. Bạn hãy chọn khu vực thủ công nhé.';
+        return;
+      }
+      gpsButton.disabled = true;
+      gpsButton.classList.add('is-loading');
+      gpsButton.innerHTML = '<i class="fa-solid fa-spinner" aria-hidden="true"></i> Đang xác định vị trí...';
+      gpsStatus.textContent = '';
+      navigator.geolocation.getCurrentPosition(position => {
+        const { latitude, longitude } = position.coords;
+        currentCoordinates = [latitude, longitude];
+        const isNearCampus = latitude >= CAMPUS_BOUNDS.minLat && latitude <= CAMPUS_BOUNDS.maxLat &&
+          longitude >= CAMPUS_BOUNDS.minLng && longitude <= CAMPUS_BOUNDS.maxLng;
+        if (isNearCampus) {
+          gpsStatus.textContent = 'Đã xác định bạn ở khuôn viên TVU; vui lòng chọn chính xác tòa nhà B2, B3 hoặc B4.';
+        } else {
+          gpsStatus.textContent = 'Đã lấy tọa độ GPS; vui lòng chọn tòa nhà phù hợp trong danh sách.';
+        }
+        gpsStatus.title = 'Vị trí hiện tại: ' + latitude.toFixed(5) + ', ' + longitude.toFixed(5);
+        gpsButton.disabled = false;
+        gpsButton.classList.remove('is-loading');
+        gpsButton.innerHTML = '<i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Lấy vị trí hiện tại của tôi';
+      }, error => {
+        const messages = {
+          1: 'Bạn chưa cấp quyền định vị. Hãy cho phép truy cập hoặc chọn khu vực thủ công nhé.',
+          2: 'Chưa xác định được vị trí. Bạn hãy thử lại hoặc chọn khu vực thủ công nhé.',
+          3: 'Định vị mất quá nhiều thời gian. Bạn hãy thử lại nhé.'
+        };
+        gpsStatus.textContent = messages[error.code] || 'Không thể lấy vị trí. Bạn hãy chọn khu vực thủ công nhé.';
+        gpsButton.disabled = false;
+        gpsButton.classList.remove('is-loading');
+        gpsButton.innerHTML = '<i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Lấy vị trí hiện tại của tôi';
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    });
+
+    document.getElementById('successContinue').addEventListener('click', () => {
+      window.location.href = '../index.html';
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const button = form.querySelector('button[type="submit"]');
+      const originalLabel = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner" aria-hidden="true"></i> 🚀 Đang xử lý hệ thống...';
+      form.classList.add('is-submitting');
+      feedback.classList.remove('is-visible');
+
+      try {
+        const categoriesResponse = await API.get('/api/reports/categories');
+        const selectedCategory = document.getElementById('category_select').value;
+        const categoryPrefix = selectedCategory === 'Thiết bị CNTT'
+          ? 'Thiết bị dạy học'
+          : selectedCategory === 'Hệ thống Điện'
+            ? 'Hệ thống điện'
+            : selectedCategory === 'Hệ thống Nước'
+              ? 'Hệ thống nước'
+              : 'Nội thất phòng học';
+        const category = categoriesResponse.data.find(item =>
+          item.name.toLocaleLowerCase('vi').startsWith(categoryPrefix.toLocaleLowerCase('vi'))
+        );
+        if (!category) throw new Error('Danh mục sự cố này chưa được cấu hình trên máy chủ.');
+        const formData = new FormData();
+        formData.append('title', document.getElementById('title_input').value.trim());
+        formData.append('building', document.getElementById('building_select').value);
+        formData.append('room', document.getElementById('room_input').value.trim());
+        formData.append('category_id', category.id);
+        formData.append('priority', document.getElementById('priority_select').value);
+        formData.append('description', document.getElementById('desc_input').value.trim());
+        if (currentCoordinates) {
+          formData.append('latitude', currentCoordinates[0]);
+          formData.append('longitude', currentCoordinates[1]);
+        }
+        for (const image of uploadedImages) {
+          const response = await fetch(image.data);
+          formData.append('images', await response.blob(), `${image.name.replace(/\.[^.]+$/, '')}.jpg`);
+        }
+        await API.post('/api/reports', formData, true);
+      } catch (error) {
+        console.error('Không thể gửi phản ánh:', error);
+        form.classList.remove('is-submitting');
+        button.disabled = false;
+        button.innerHTML = originalLabel;
+        showFeedback(error.message || 'Chưa thể gửi phản ánh. Vui lòng thử lại.');
+        return;
+      }
+
+      if (window.Swal) {
+        await Swal.fire({
+          icon: 'success',
+          title: '🎉 Gửi thành công!',
+          text: 'Cảm ơn bạn đã góp phần làm đẹp TVU!',
+          confirmButtonText: 'Về trang chủ',
+          confirmButtonColor: '#e6ce00',
+          color: '#172033'
+        });
+        window.location.href = '../index.html';
+      } else {
+        successDialog.showModal();
+      }
+    });
+
+    const cards = document.querySelectorAll('.report-card');
+    if ('IntersectionObserver' in window) {
+      cards.forEach(card => card.style.animation = 'none');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animation = 'card-in .5s both';
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      cards.forEach(card => observer.observe(card));
+    }
+  </script>
+  <!-- Đăng ký Service Worker để trình duyệt nhận diện ứng dụng PWA. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
+          console.error('Không thể đăng ký Service Worker:', error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

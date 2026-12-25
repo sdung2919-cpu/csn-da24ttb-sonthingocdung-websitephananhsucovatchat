@@ -58,43 +58,74 @@
   <script src="../js/api.js"></script>
   <script>
     async function loadMyReports() {
-      const res = await API.get('/api/reports');
-      const user = JSON.parse(localStorage.getItem('user') || '{}');
-      if (res.success) {
-        const tbody = document.getElementById('studentReportList');
-        tbody.innerHTML = '';
-        
-        // Lọc các phản ánh thuộc người dùng hiện tại (hoặc hiển thị tất cả nếu chưa đăng nhập cứng)
-        const myReports = res.data.filter(r => !user.id || r.sender_name === user.fullname || user.role === 'admin');
+      let user;
+      try {
+        user = JSON.parse(localStorage.getItem('tvu_current_user') || 'null');
+      } catch (error) {
+        console.error('Không thể đọc thông tin tài khoản:', error);
+        user = null;
+      }
+      if (!user) {
+        window.location.replace('../login.html');
+        return;
+      }
 
-        if (myReports.length === 0) {
+      const tbody = document.getElementById('studentReportList');
+      try {
+        const res = await API.get('/api/reports?mine=true');
+        if (!res.success || !Array.isArray(res.data)) {
+          throw new Error(res.message || 'Máy chủ trả về lịch sử phản ánh không hợp lệ.');
+        }
+        tbody.innerHTML = '';
+        if (res.data.length === 0) {
           tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 25px; color: #888;">Bạn chưa gửi phản ánh sự cố nào.</td></tr>';
           return;
         }
 
-        myReports.forEach(r => {
+        res.data.forEach(r => {
           let badge = '<span class="badge badge-received">Tiếp nhận</span>';
           if (r.status === 'in_progress' || r.status === 'assigned') badge = '<span class="badge badge-progress">Đang xử lý</span>';
           if (r.status === 'completed') badge = '<span class="badge badge-completed">Hoàn thành</span>';
 
           const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><strong>#${r.code}</strong></td>
-            <td>
-              <strong style="color: #b8860b;">${r.title}</strong><br>
-              <small style="color: #666;"><i class="fa-solid fa-location-dot"></i> ${r.location_display}</small>
-            </td>
-            <td><span class="badge badge-category">${r.category_name}</span></td>
-            <td>${new Date(r.created_at).toLocaleDateString('vi-VN')}</td>
-            <td>${badge}</td>
-            <td>
-              <a href="report-detail.html?id=${r.id}" class="btn-yellow" style="width: auto; padding: 6px 12px; font-size: 12px; text-decoration: none; display: inline-flex;">
-                <i class="fa-solid fa-eye"></i> Xem
-              </a>
-            </td>
-          `;
+          const codeCell = document.createElement('td');
+          const code = document.createElement('strong');
+          code.textContent = `#${r.code}`;
+          codeCell.appendChild(code);
+          const titleCell = document.createElement('td');
+          const title = document.createElement('strong');
+          title.style.color = '#b8860b';
+          title.textContent = r.title;
+          const location = document.createElement('small');
+          location.style.color = '#666';
+          const locationIcon = document.createElement('i');
+          locationIcon.className = 'fa-solid fa-location-dot';
+          locationIcon.setAttribute('aria-hidden', 'true');
+          location.append(locationIcon, document.createTextNode(` ${r.location_display}`));
+          titleCell.append(title, document.createElement('br'), location);
+          const categoryCell = document.createElement('td');
+          const category = document.createElement('span');
+          category.className = 'badge badge-category';
+          category.textContent = r.category_name;
+          categoryCell.appendChild(category);
+          const dateCell = document.createElement('td');
+          dateCell.textContent = new Date(r.created_at).toLocaleDateString('vi-VN');
+          const statusCell = document.createElement('td');
+          statusCell.innerHTML = badge;
+          const detailCell = document.createElement('td');
+          const detailLink = document.createElement('a');
+          detailLink.href = `report-detail.html?id=${encodeURIComponent(r.id)}`;
+          detailLink.className = 'btn-yellow';
+          detailLink.style.cssText = 'width: auto; padding: 6px 12px; font-size: 12px; text-decoration: none; display: inline-flex;';
+          detailLink.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> Xem';
+          detailCell.appendChild(detailLink);
+          tr.append(codeCell, titleCell, categoryCell, dateCell, statusCell, detailCell);
           tbody.appendChild(tr);
         });
+      } catch (error) {
+        console.error('Không thể tải lịch sử phản ánh:', error);
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="text-align: center; padding: 25px; color: #b91c1c;">Không thể tải lịch sử phản ánh từ máy chủ.</td></tr>';
       }
     }
     window.onload = loadMyReports;

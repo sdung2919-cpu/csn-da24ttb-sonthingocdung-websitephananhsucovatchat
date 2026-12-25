@@ -1,7 +1,6 @@
 const API = {
   async get(url) {
-    const token = localStorage.getItem('token');
-    const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+    const res = await fetch(url);
     return await res.json();
   },
   async post(url, data, isFormData = false) {

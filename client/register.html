@@ -450,7 +450,6 @@
   </main>
 
   <script>
-    const USERS_KEY = 'tvu_users';
     const roleInput = document.getElementById('role');
     const roleSegment = document.getElementById('roleSegment');
     const roleOptions = document.querySelectorAll('[data-role-option]');
@@ -468,22 +467,6 @@
       const messageElement = document.getElementById('registerMessage');
       messageElement.textContent = message;
       messageElement.className = `register-message is-visible is-${type}`;
-    }
-
-    async function hashPassword(password) {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error('Trình duyệt không hỗ trợ xác thực an toàn. Hãy mở hệ thống qua máy chủ localhost.');
-      }
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    function readRegisteredUsers() {
-      const storedUsers = localStorage.getItem(USERS_KEY);
-      if (!storedUsers) return [];
-      const users = JSON.parse(storedUsers);
-      if (!Array.isArray(users)) throw new Error('Danh sách tài khoản trong trình duyệt không hợp lệ.');
-      return users;
     }
 
     roleInput.addEventListener('change', event => {
@@ -527,7 +510,7 @@
         fullname: document.getElementById('fullname').value.trim(),
         user_code: document.getElementById('user_code').value.trim(),
         role: document.getElementById('role').value,
-        passwordHash: ''
+        password
       };
       const button = document.getElementById('registerButton');
 
@@ -539,19 +522,20 @@
       button.disabled = true;
       button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang tạo tài khoản...';
       try {
-        const users = readRegisteredUsers();
-        if (users.some(user =>
-          String(user.user_code || '').toLocaleLowerCase('vi') === account.user_code.toLocaleLowerCase('vi')
-        )) {
-          showRegisterMessage('Mã định danh này đã được đăng ký.', 'error');
-          document.getElementById('user_code').focus();
-          return;
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(account)
+        });
+        const contentType = response.headers.get('content-type') || '';
+        const result = contentType.includes('application/json')
+          ? await response.json()
+          : { message: await response.text() };
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Không thể tạo tài khoản lúc này.');
         }
-
-        account.passwordHash = await hashPassword(password);
-        users.push(account);
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        showRegisterMessage('Đăng ký thành công. Đang chuyển đến trang đăng nhập...', 'success');
+        showRegisterMessage(result.message || 'Đăng ký tài khoản thành công. Đang chuyển đến trang đăng nhập...', 'success');
         form.reset();
         document.getElementById('userCodeLabel').textContent = 'Mã số sinh viên (MSSV)';
         syncRoleOptions(roleInput.value);
@@ -560,7 +544,7 @@
         }, 900);
       } catch (error) {
         console.error('Không thể đăng ký tài khoản:', error);
-        showRegisterMessage(error.message || 'Không thể lưu tài khoản vào trình duyệt.', 'error');
+        showRegisterMessage(error.message || 'Không thể tạo tài khoản lúc này.', 'error');
       } finally {
         button.disabled = false;
         button.innerHTML = '<i class="fa-solid fa-user-plus" aria-hidden="true"></i> Đăng ký tài khoản';

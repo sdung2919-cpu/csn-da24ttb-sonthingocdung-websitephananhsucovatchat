@@ -1,0 +1,62 @@
+TY  - ELEC
+AU  - Docker Inc.
+TI  - Docker Overview and Nginx Official Image Documentation
+T2  - Docker Docs
+PY  - 2025
+UR  - https://docs.docker.com/get-started/overview/
+Y2  - 2026/12/05
+ER  - 
+
+TY  - ELEC
+AU  - Microsoft Corporation
+TI  - Port Forwarding in Visual Studio Code
+T2  - Visual Studio Code Documentation
+PY  - 2025
+UR  - https://code.visualstudio.com/docs/editor/port-forwarding
+Y2  - 2026/12/05
+ER  - 
+
+TY  - ELEC
+AU  - Mozilla Developer Network (MDN)
+TI  - Document Object Model (DOM) and Web Storage API
+T2  - MDN Web Docs
+PY  - 2025
+UR  - https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
+Y2  - 2026/12/05
+ER  - 
+
+TY  - ELEC
+AU  - Mozilla Developer Network (MDN)
+TI  - MediaDevices.getUserMedia() - Web APIs
+T2  - MDN Web Docs
+PY  - 2025
+UR  - https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+Y2  - 2026/12/05
+ER  - 
+
+TY  - ELEC
+AU  - Tailwind Labs
+TI  - Tailwind CSS Documentation - Utility-First CSS Framework
+T2  - Tailwind CSS
+PY  - 2025
+UR  - https://tailwindcss.com/docs
+Y2  - 2026/12/05
+ER  - 
+
+TY  - RPRT
+AU  - World Wide Web Consortium (W3C)
+TI  - Geolocation API
+M3  - W3C Recommendation
+PY  - 2024
+UR  - https://www.w3.org/TR/geolocation/
+Y2  - 2026/12/05
+ER  - 
+
+TY  - RPRT
+AU  - World Wide Web Consortium (W3C)
+TI  - Web Application Manifest
+M3  - W3C Working Draft
+PY  - 2024
+UR  - https://www.w3.org/TR/appmanifest/
+Y2  - 2026/12/05
+ER  - 

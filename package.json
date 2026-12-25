@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "quan-ly-su-co-truong-hoc",
   "version": "1.0.0",
   "description": "Hệ thống Tiếp nhận, Quản lý và Theo dõi Phản ánh Sự cố CSVC - TVU",
@@ -15,7 +15,8 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
-    "mysql2": "^3.9.7"
+    "mysql2": "^3.9.7",
+    "nodemailer": "^11.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"

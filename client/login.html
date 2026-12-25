@@ -546,7 +546,6 @@
   </main>
 
   <script>
-    const USERS_KEY = 'tvu_users';
     const REMEMBERED_LOGIN_KEY = 'tvu_remembered_login';
     const roleNames = {
       student: 'Sinh viên',
@@ -587,22 +586,6 @@
       document.getElementById('labelAccount').textContent = view.label;
       document.getElementById('username').placeholder = view.placeholder;
       clearLoginMessage();
-    }
-
-    async function hashPassword(password) {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error('Trình duyệt không hỗ trợ xác thực an toàn. Hãy mở hệ thống qua máy chủ localhost.');
-      }
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    function readRegisteredUsers() {
-      const storedUsers = localStorage.getItem(USERS_KEY);
-      if (!storedUsers) return [];
-      const users = JSON.parse(storedUsers);
-      if (!Array.isArray(users)) throw new Error('Danh sách tài khoản trong trình duyệt không hợp lệ.');
-      return users;
     }
 
     function saveCurrentUser(user) {
@@ -684,46 +667,27 @@
       button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang xác thực...';
 
       try {
-        if (role === 'admin' || role === 'technician') {
-          const response = await fetch('/api/auth/login', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_code: userCode, password, role })
-          });
-          const contentType = response.headers.get('content-type') || '';
-          const result = contentType.includes('application/json')
-            ? await response.json()
-            : { message: await response.text() };
+        const requestedRole = role === 'staff' ? 'lecturer' : role;
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_code: userCode, password, role: requestedRole })
+        });
+        const contentType = response.headers.get('content-type') || '';
+        const result = contentType.includes('application/json')
+          ? await response.json()
+          : { message: await response.text() };
 
-          if (!response.ok || !result.success || !result.user || result.user.role !== role) {
-            showLoginMessage(
-              role === 'admin' && response.status === 401
-                ? 'Sai tài khoản hoặc mật khẩu'
-                : result.message || 'Tài khoản hoặc mật khẩu không chính xác.'
-            );
-            return;
-          }
-          signIn(result.user);
+        if (!response.ok || !result.success || !result.user || result.user.role !== requestedRole) {
+          showLoginMessage(
+            role === 'admin' && response.status === 401
+              ? 'Sai tài khoản hoặc mật khẩu'
+              : result.message || 'Tài khoản hoặc mật khẩu không chính xác.'
+          );
           return;
         }
-
-        const users = readRegisteredUsers();
-        const account = users.find(user =>
-          String(user.user_code || '').toLocaleLowerCase('vi') === userCode.toLocaleLowerCase('vi') &&
-          user.role === role
-        );
-        if (!account) {
-          showLoginMessage('Không tìm thấy tài khoản phù hợp. Hãy kiểm tra vai trò hoặc đăng ký tài khoản.');
-          return;
-        }
-
-        const submittedHash = await hashPassword(password);
-        if (account.passwordHash !== submittedHash) {
-          showLoginMessage('Sai tài khoản hoặc mật khẩu');
-          return;
-        }
-        signIn(account);
+        signIn(result.user);
       } catch (error) {
         console.error('Không thể đăng nhập:', error);
         if (error instanceof TypeError) {

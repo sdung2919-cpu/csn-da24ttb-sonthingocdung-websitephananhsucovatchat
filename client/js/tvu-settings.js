@@ -22,7 +22,6 @@
     if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
       throw new Error('Cấu hình hệ thống trong trình duyệt không hợp lệ.');
     }
-
     const settings = { ...DEFAULTS };
     if (typeof stored.showPendingBadge === 'boolean') settings.showPendingBadge = stored.showPendingBadge;
     if ([5, 10, 15].includes(Number(stored.recentReportRows))) settings.recentReportRows = Number(stored.recentReportRows);

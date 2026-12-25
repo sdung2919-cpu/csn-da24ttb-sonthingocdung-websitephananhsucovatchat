@@ -21,9 +21,9 @@ app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/tech', require('./routes/techRoutes'));
 
-// Trang gốc điều hướng tới đăng nhập hoặc trang chủ
+// Trang chủ công khai
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../client/login.html'));
+  res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
 app.listen(PORT, () => {

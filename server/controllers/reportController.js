@@ -1,14 +1,15 @@
 const db = require('../config/db');
 const { generateCode } = require('../utils/helpers');
+const { getOrCreateGuestUserId } = require('../utils/guestUser');
 
 exports.createReport = async (req, res) => {
   try {
     const { title, building, room, category_id, priority, description } = req.body;
-    const userId = req.user ? req.user.id : 4; // Mặc định người dùng hiện tại
 
     if (!title || !building || !category_id || !description) {
       return res.status(400).json({ success: false, message: 'Vui lòng điền đầy đủ các thông tin bắt buộc!' });
     }
+    const userId = req.user ? req.user.id : await getOrCreateGuestUserId();
 
     let [loc] = await db.query('SELECT id FROM locations WHERE building = ? AND room = ?', [building, room || 'N/A']);
     let locationId;
@@ -52,13 +53,42 @@ exports.createReport = async (req, res) => {
   }
 };
 
+exports.getCategories = async (req, res) => {
+  try {
+    const [categories] = await db.query(
+      "SELECT id, name, description FROM categories WHERE status = 'active' ORDER BY name"
+    );
+    res.json({ success: true, data: categories });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Không thể truy xuất danh mục sự cố!' });
+  }
+};
+
+exports.getLocations = async (req, res) => {
+  try {
+    const [locations] = await db.query(
+      'SELECT id, campus, building, room, description FROM locations ORDER BY campus, building, room'
+    );
+    res.json({ success: true, data: locations });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Không thể truy xuất vị trí!' });
+  }
+};
+
 exports.getAllReports = async (req, res) => {
   try {
+    const ownReportsOnly = req.query.mine === 'true';
+    if (ownReportsOnly && !req.user) {
+      return res.status(401).json({ success: false, message: 'Đăng nhập để xem lịch sử cá nhân.' });
+    }
     const query = `
       SELECT 
-        r.id, r.code, r.title, r.status, r.priority, r.created_at,
+        r.id, r.code, r.title, r.description, r.status, r.priority, r.created_at,
         u.fullname AS sender_name, u.role AS sender_role,
         c.name AS category_name,
+        l.building, l.room,
         CONCAT(l.building, ' - ', l.room) AS location_display,
         tech.fullname AS tech_name,
         a.technician_id
@@ -68,10 +98,23 @@ exports.getAllReports = async (req, res) => {
       JOIN locations l ON r.location_id = l.id
       LEFT JOIN assignments a ON r.id = a.report_id
       LEFT JOIN users tech ON a.technician_id = tech.id
+      ${ownReportsOnly ? 'WHERE r.user_id = ?' : ''}
       ORDER BY r.created_at DESC
     `;
-    const [reports] = await db.query(query);
-    res.json({ success: true, data: reports });
+    const [reports] = await db.query(query, ownReportsOnly ? [req.user.id] : []);
+    const [images] = await db.query('SELECT report_id, image_path FROM report_images ORDER BY id ASC');
+    const imagesByReport = new Map();
+    for (const row of images) {
+      if (!imagesByReport.has(row.report_id)) {
+        imagesByReport.set(row.report_id, []);
+      }
+      imagesByReport.get(row.report_id).push(row.image_path);
+    }
+    const data = reports.map(report => ({
+      ...report,
+      images: imagesByReport.get(report.id) || []
+    }));
+    res.json({ success: true, data });
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, message: 'Không thể truy xuất dữ liệu phản ánh!' });

@@ -208,12 +208,16 @@
           <span class="hidden sm:inline">Gửi phản ánh mới</span>
         </a>
         <span class="h-7 w-px bg-white/40" aria-hidden="true"></span>
-        <div class="flex min-w-0 items-center gap-2" aria-label="Sinh viên đang đăng nhập">
+        <div class="flex min-w-0 items-center gap-2.5" aria-label="Người dùng đang đăng nhập">
           <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20 text-white sm:h-9 sm:w-9" aria-hidden="true">
             <i class="fa-solid fa-user text-sm"></i>
           </span>
-          <span class="max-w-24 truncate text-[11px] font-semibold uppercase text-white sm:max-w-40 sm:text-sm" id="navUserName"></span>
+          <div class="grid min-w-0 leading-tight">
+            <span class="max-w-[110px] truncate text-xs font-bold text-white sm:max-w-44 sm:text-sm" id="navUserName"></span>
+            <span class="header-account-role truncate text-[10px] text-white/80 sm:text-[11px]" id="navUserRole"></span>
+          </div>
         </div>
+        <a href="#" id="historyLogout" class="header-btn-logout whitespace-nowrap rounded-lg border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white no-underline transition hover:bg-white/25 sm:px-3.5 sm:py-2 sm:text-sm">Đăng xuất</a>
       </div>
     </nav>
   </header>
@@ -314,9 +318,9 @@
     </div>
   </dialog>
 
+  <script src="../js/api.js"></script>
   <script src="../js/report-storage.js"></script>
   <script>
-    const REPORT_STORAGE_KEYS = ['tvu_reports', 'tvu_csvc_reports'];
     const currentUser = readCurrentUser();
     let myReports = [];
     let activeFilter = 'all';
@@ -324,7 +328,7 @@
     function readCurrentUser() {
       let rawUser;
       try {
-        rawUser = localStorage.getItem('tvu_current_user');
+        rawUser = localStorage.getItem('tvu_current_user') || localStorage.getItem('user');
       } catch (error) {
         console.error('Không thể truy cập phiên đăng nhập:', error);
         window.location.replace('../login.html');
@@ -360,52 +364,23 @@
     }
 
     function getReportId(report) {
-      return String(report.id || report.code || report.reportId || report.report_id || '').trim();
-    }
-
-    function getReportOwnerName(report) {
-      return String(report.reporterName || report.reporter_name || report.reporter || report.fullName || report.fullname || '').trim();
-    }
-
-    function belongsToCurrentUser(report, user) {
-      const currentName = normalizeText(getUserName(user));
-      const reporterName = normalizeText(getReportOwnerName(report)).replace(/\s+\([^)]*\)$/, '');
-      const currentCode = normalizeText(getUserCode(user));
-      const reportCode = normalizeText(report.userCode || report.user_code || report.reporterCode || report.reporter_code);
-      return Boolean(
-        (currentName && reporterName && currentName === reporterName) ||
-        (currentCode && reportCode && currentCode === reportCode)
-      );
-    }
-
-    function readReports() {
-      window.TvuReportsStorage.migrateStoredLocations();
-      const reports = [];
-      const seenIds = new Set();
-      REPORT_STORAGE_KEYS.forEach(key => {
-        const rawReports = localStorage.getItem(key);
-        if (!rawReports) return;
-        const parsedReports = JSON.parse(rawReports);
-        if (!Array.isArray(parsedReports)) throw new Error(`Dữ liệu trong ${key} không hợp lệ.`);
-        parsedReports.forEach(report => {
-          if (!report || typeof report !== 'object' || Array.isArray(report)) return;
-          const id = getReportId(report);
-          if (id && seenIds.has(id)) return;
-          if (id) seenIds.add(id);
-          reports.push(report);
-        });
-      });
-      return reports.filter(report => belongsToCurrentUser(report, currentUser));
+      return String(report.code || report.id || report.reportId || report.report_id || '').trim();
     }
 
     function parseReportDate(value) {
       if (!value) return null;
       if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
       const raw = String(value).trim();
-      const vietnameseDate = raw.match(/^(?:(\d{1,2}):(\d{2})\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (vietnameseDate) {
-        const [, hours = '0', minutes = '0', day, month, year] = vietnameseDate;
-        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes));
+      const timeFirst = raw.match(/^(?:(\d{1,2}):(\d{2})(?::(\d{2}))?[\s,]+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (timeFirst) {
+        const [, hours = '0', minutes = '0', seconds = '0', day, month, year] = timeFirst;
+        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
+        return Number.isNaN(date.getTime()) ? null : date;
+      }
+      const dateFirst = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dateFirst) {
+        const [, day, month, year, hours = '0', minutes = '0', seconds = '0'] = dateFirst;
+        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
         return Number.isNaN(date.getTime()) ? null : date;
       }
       const date = new Date(raw);
@@ -479,9 +454,14 @@
     function getReportImages(report) {
       if (!Array.isArray(report.images)) return [];
       return report.images.map(image => {
-        if (typeof image === 'string') return image;
-        if (!image || typeof image !== 'object') return '';
-        return String(image.data || image.image_path || image.url || image.src || '');
+        const raw = typeof image === 'string'
+          ? image
+          : (image && typeof image === 'object' ? String(image.data || image.image_path || image.url || image.src || '') : '');
+        const trimmed = raw.trim();
+        if (!trimmed) return '';
+        if (/^images\//i.test(trimmed)) return `../${trimmed}`;
+        if (/^uploads\//i.test(trimmed)) return `/${trimmed}`;
+        return trimmed;
       }).filter(Boolean);
     }
 
@@ -508,6 +488,10 @@
       } else if (typeof raw === 'string') {
         const parts = raw.split(/[,\s]+/).filter(Boolean);
         if (parts.length >= 2) [latitude, longitude] = parts;
+      }
+      if (latitude === undefined && typeof report.description === 'string') {
+        const gps = report.description.match(/Vị trí GPS:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
+        if (gps) [latitude, longitude] = [gps[1], gps[2]];
       }
       const lat = Number(latitude);
       const lng = Number(longitude);
@@ -651,7 +635,23 @@
       container.appendChild(step);
     }
 
-    function showReportDetails(report) {
+    async function showReportDetails(report) {
+      const targetId = report.dbId || (!Number.isInteger(report._localIndex) ? report.id : null);
+      if (targetId && !Number.isInteger(report._localIndex)) {
+        try {
+          const response = await API.get(`/api/reports/${encodeURIComponent(targetId)}`);
+          if (response && response.success && response.data) {
+            const preservedImages = getReportImages(report);
+            report = { ...report, ...response.data };
+            if (!getReportImages(report).length && preservedImages.length) {
+              report.images = preservedImages;
+            }
+          }
+        } catch (error) {
+          console.error('Không thể tải thêm chi tiết phản ánh từ máy chủ:', error);
+        }
+      }
+
       const statusKey = getStatusKey(report.status);
       const priority = getPriorityInfo(report.priority);
       const dialog = document.getElementById('reportDialog');
@@ -698,9 +698,94 @@
       dialog.showModal();
     }
 
-    function loadMyReports() {
+    function doesReportBelongToUser(report, user) {
+      if (!user || typeof user !== 'object') return false;
+      const role = normalizeText(user.roleCode || user.role);
+      const isAdmin = role === 'admin' || role === 'quản trị viên';
+
+      const userName = normalizeText(getUserName(user));
+      const userCode = normalizeText(getUserCode(user));
+      const reporterRaw = normalizeText(
+        report.reporterName || report.reporter || report.reporter_name || report.sender_name || ''
+      ).replace(/\s*\([^()]*\)\s*$/, '');
+      const reportUserCode = normalizeText(report.userCode || report.user_code || report.reporterCode || '');
+
+      if (userCode && reportUserCode && reportUserCode === userCode) return true;
+      if (userName && reporterRaw && (reporterRaw === userName || reporterRaw.includes(userName) || userName.includes(reporterRaw))) {
+        return true;
+      }
+      if (userCode && reporterRaw && reporterRaw.includes(userCode)) return true;
+      // Các phản ánh lưu cục bộ trước đây chưa gắn tên người gửi vẫn thuộc sinh viên/người dùng trình duyệt này (không gộp vào tài khoản Quản trị).
+      if (!isAdmin && !reporterRaw && !reportUserCode && Number.isInteger(report._localIndex)) return true;
+      return false;
+    }
+
+    async function loadMyReports() {
       try {
-        myReports = readReports()
+        let mineServerReports = [];
+        let allServerReports = [];
+        let serverError = null;
+
+        const [mineRes, allRes] = await Promise.all([
+          API.get('/api/reports?mine=true').catch(err => ({ success: false, message: err.message })),
+          API.get('/api/reports').catch(err => {
+            serverError = err;
+            return { success: false };
+          })
+        ]);
+
+        if (mineRes && mineRes.success && Array.isArray(mineRes.data)) {
+          mineServerReports = mineRes.data;
+        }
+        if (allRes && allRes.success && Array.isArray(allRes.data)) {
+          allServerReports = allRes.data;
+        } else if (!mineServerReports.length && !allRes.success) {
+          serverError = serverError || new Error((allRes && allRes.message) || 'Không thể kết nối máy chủ.');
+        }
+
+        // Gộp phiếu theo phiên đăng nhập (?mine=true) với phiếu trùng tên/mã trên máy chủ (ví dụ cùng người dùng khác mã DA24TTB / 110124039).
+        const serverById = new Map();
+        mineServerReports.forEach(r => serverById.set(String(r.id || r.code), r));
+        allServerReports.forEach(r => {
+          const key = String(r.id || r.code);
+          if (!serverById.has(key) && doesReportBelongToUser(r, currentUser)) {
+            serverById.set(key, r);
+          }
+        });
+        const combinedServerReports = Array.from(serverById.values());
+
+        let mergedReports = combinedServerReports;
+        if (window.TvuReportsStorage && typeof window.TvuReportsStorage.mergeServerAndLocalReports === 'function') {
+          const { serverOnly, localReports } = window.TvuReportsStorage.mergeServerAndLocalReports(combinedServerReports);
+          const ownLocalReports = localReports.filter(report => doesReportBelongToUser(report, currentUser));
+          const effectiveLocal = ownLocalReports;
+
+          // Tải ảnh cho các phiếu máy chủ chưa có trường images.
+          const needImages = serverOnly.filter(r => !Array.isArray(r.images) && r.id);
+          if (needImages.length) {
+            await Promise.all(needImages.map(async report => {
+              try {
+                const detailRes = await API.get(`/api/reports/${encodeURIComponent(report.id)}`);
+                if (detailRes && detailRes.success && detailRes.data) {
+                  report.images = Array.isArray(detailRes.data.images) ? detailRes.data.images : [];
+                  if (!report.description && detailRes.data.description) {
+                    report.description = detailRes.data.description;
+                  }
+                }
+              } catch (detailErr) {
+                console.error(`Không thể tải ảnh cho phiếu #${report.code || report.id}:`, detailErr);
+              }
+            }));
+          }
+
+          mergedReports = [...serverOnly, ...effectiveLocal];
+        }
+
+        if (serverError && !mergedReports.length) {
+          throw serverError;
+        }
+
+        myReports = mergedReports
           .map((report, index) => ({ report, index, date: getReportDate(report) }))
           .sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0) || a.index - b.index)
           .map(item => item.report);
@@ -710,17 +795,46 @@
       } catch (error) {
         console.error('Không thể tải lịch sử phản ánh:', error);
         const message = document.getElementById('loadError');
-        message.textContent = 'Không thể đọc lịch sử phản ánh đang lưu. Vui lòng tải lại trang hoặc kiểm tra dữ liệu trình duyệt.';
+        message.textContent = error.message || 'Không thể tải lịch sử phản ánh từ máy chủ. Vui lòng thử lại.';
         message.classList.remove('hidden');
         document.getElementById('reportGrid').replaceChildren();
         document.getElementById('emptyState').hidden = true;
       }
     }
 
+    function getUserRoleLabel(user) {
+      const role = normalizeText(user && (user.roleCode || user.role));
+      if (role === 'student' || role === 'sinh viên') return 'Sinh viên';
+      if (role === 'lecturer' || role === 'giảng viên') return 'Giảng viên';
+      if (role === 'staff' || role === 'cán bộ' || role === 'cán bộ / nhân viên') return 'Cán bộ / Nhân viên';
+      if (role === 'technician' || role === 'kỹ thuật viên') return 'Kỹ thuật viên';
+      if (role === 'admin' || role === 'quản trị viên') return 'Quản trị viên';
+      return 'Thành viên';
+    }
+
     if (currentUser) {
       const name = getUserName(currentUser) || getUserCode(currentUser) || 'Sinh viên';
       document.getElementById('navUserName').textContent = name;
+      const navUserRole = document.getElementById('navUserRole');
+      if (navUserRole) navUserRole.textContent = getUserRoleLabel(currentUser);
       document.getElementById('welcomeUser').textContent = name;
+      const historyLogout = document.getElementById('historyLogout');
+      if (historyLogout) {
+        historyLogout.addEventListener('click', async event => {
+          event.preventDefault();
+          try {
+            const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+            if (!response.ok) throw new Error('Máy chủ không thể kết thúc phiên đăng nhập.');
+          } catch (error) {
+            console.error('Không thể đăng xuất:', error);
+            window.alert('Không thể đăng xuất lúc này. Vui lòng thử lại.');
+            return;
+          }
+          localStorage.removeItem('user');
+          localStorage.removeItem('tvu_current_user');
+          window.location.replace('../login.html');
+        });
+      }
       document.getElementById('reportSearch').addEventListener('input', renderReports);
       document.querySelectorAll('[data-filter]').forEach(button => {
         button.addEventListener('click', () => {
@@ -735,10 +849,16 @@
       document.getElementById('reportDialog').addEventListener('click', event => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       });
-      loadMyReports();
-      window.addEventListener('storage', event => {
-        if (REPORT_STORAGE_KEYS.includes(event.key) || event.key === null) loadMyReports();
+      window.addEventListener('pageshow', loadMyReports);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadMyReports();
       });
+      window.addEventListener('storage', event => {
+        if (event.key === 'tvu_reports' || event.key === 'tvu_csvc_reports' || event.key === null) {
+          loadMyReports();
+        }
+      });
+      loadMyReports();
     }
   </script>
   <script>

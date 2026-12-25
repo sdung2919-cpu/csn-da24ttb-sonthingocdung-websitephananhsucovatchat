@@ -856,6 +856,8 @@
     let allReports = [];
     let systemSettings = { ...window.TvuSettings.DEFAULTS };
     let hasAnimatedStats = false;
+    let lastPendingCount = null;
+    let dashboardLoadSequence = 0;
     const statAnimationFrames = new Map();
     let adminToastTimer = null;
 
@@ -863,19 +865,56 @@
       if (!value) return null;
       if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
       const raw = String(value).trim();
-      const vietnameseDate = raw.match(/^(?:(\d{1,2}):(\d{2})\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (vietnameseDate) {
-        const [, hours = '0', minutes = '0', day, month, year] = vietnameseDate;
-        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes));
+      const timeFirst = raw.match(/^(?:(\d{1,2}):(\d{2})(?::(\d{2}))?[\s,]+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (timeFirst) {
+        const [, hours = '0', minutes = '0', seconds = '0', day, month, year] = timeFirst;
+        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
+        return Number.isNaN(date.getTime()) ? null : date;
+      }
+      const dateFirst = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dateFirst) {
+        const [, day, month, year, hours = '0', minutes = '0', seconds = '0'] = dateFirst;
+        const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
         return Number.isNaN(date.getTime()) ? null : date;
       }
       const date = new Date(raw);
       return Number.isNaN(date.getTime()) ? null : date;
     }
 
-    function readReports() {
-      return window.TvuReportsStorage.read()
-        .filter(report => report && typeof report === 'object');
+    async function readReports() {
+      let serverData = [];
+      let fetchError = null;
+      try {
+        let response = await fetch('/api/admin/reports', {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (response.status === 404) {
+          response = await fetch('/api/reports', {
+            credentials: 'same-origin',
+            cache: 'no-store'
+          });
+        }
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace('../login.html');
+          return [];
+        }
+        const result = await response.json();
+        if (!response.ok || !result || !result.success || !Array.isArray(result.data)) {
+          throw new Error((result && result.message) || 'Máy chủ trả về dữ liệu phản ánh không hợp lệ.');
+        }
+        serverData = result.data.filter(report => report && typeof report === 'object');
+      } catch (error) {
+        fetchError = error;
+      }
+
+      if (window.TvuReportsStorage && typeof window.TvuReportsStorage.mergeServerAndLocalReports === 'function') {
+        const merged = window.TvuReportsStorage.mergeServerAndLocalReports(serverData).merged;
+        if (fetchError && !merged.length) throw fetchError;
+        return merged;
+      }
+      if (fetchError) throw fetchError;
+      return serverData;
     }
 
     function normalizeStatus(status) {
@@ -1139,7 +1178,7 @@
       pending.slice(0, 5).forEach(({ report }) => {
         const item = document.createElement('li');
         const link = document.createElement('a');
-        const reportCode = report.id || report.code || '';
+        const reportCode = report.code || report.id || '';
         link.className = 'notification-item';
         link.href = reportCode ? `reports.html?search=${encodeURIComponent(reportCode)}` : 'reports.html';
         const icon = document.createElement('span');
@@ -1484,11 +1523,12 @@
         }
       });
 
-      document.getElementById('exportCsvButton').addEventListener('click', () => {
+      document.getElementById('exportCsvButton').addEventListener('click', async () => {
         try {
           const exportScope = document.getElementById('csvExportScope').value;
+          const sourceReports = allReports.length ? allReports : await readReports();
           // Lọc theo trạng thái trước khi tạo CSV, giữ nguyên BOM UTF-8 cho Excel.
-          const reports = readReports().filter(report => {
+          const reports = sourceReports.filter(report => {
             const status = normalizeStatus(report.status);
             if (exportScope === 'incomplete') return status === 'pending' || status === 'progress';
             if (exportScope === 'completed') return status === 'complete';
@@ -1503,15 +1543,15 @@
             };
           };
           const columns = [
-            ['Mã phiếu', report => report.id || report.code],
+            ['Mã phiếu', report => report.code || report.id],
             ['Tiêu đề', report => report.title],
             ['Danh mục', report => report.category || report.category_name],
             ['Ưu tiên', report => report.priority],
             ['Tòa nhà', report => getLocationParts(report).building],
             ['Phòng', report => getLocationParts(report).room],
-            ['Người gửi', report => report.reporterName || report.reporter || report.reporter_name],
-            ['Kỹ thuật viên', report => report.technician || report.technician_name],
-            ['Trạng thái', report => report.status],
+            ['Người gửi', report => report.reporterName || report.reporter || report.reporter_name || report.sender_name],
+            ['Kỹ thuật viên', report => report.technician || report.technician_name || report.tech_name],
+            ['Trạng thái', report => statusPresentation(report.status).label],
             ['Thời gian', report => formatCsvReportTime(report.createdAt || report.created_at)]
           ];
           const escapeCsv = value => {
@@ -1563,8 +1603,9 @@
     function buildReportRow(report) {
       const row = document.createElement('tr');
       const status = statusPresentation(report.status);
+      const reportCode = report.code || report.id || '';
       const cells = [
-        { className: 'report-code', text: report.id || report.code || '—' },
+        { className: 'report-code', text: reportCode || '—' },
         { className: 'report-location', text: report.location || report.location_display || report.building || 'Chưa cập nhật' },
         { className: 'report-subject', text: report.title || report.category || report.category_name || 'Chưa có mô tả' },
         { className: 'report-time', text: formatReportTime(report.createdAt || report.created_at) }
@@ -1589,8 +1630,8 @@
       const actionCell = document.createElement('td');
       const detailLink = document.createElement('a');
       detailLink.className = 'detail-button';
-      detailLink.href = 'reports.html';
-      detailLink.setAttribute('aria-label', `Xem chi tiết phiếu ${report.id || report.code || ''}`);
+      detailLink.href = reportCode ? `reports.html?search=${encodeURIComponent(reportCode)}` : 'reports.html';
+      detailLink.setAttribute('aria-label', `Xem chi tiết phiếu ${reportCode}`);
       detailLink.innerHTML = 'Xem chi tiết <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
       actionCell.appendChild(detailLink);
       row.appendChild(actionCell);
@@ -1635,18 +1676,29 @@
       }
     }
 
-    function updateDashboard() {
+    async function updateDashboard() {
       const message = document.getElementById('dataMessage');
+      const requestSequence = ++dashboardLoadSequence;
       try {
-        allReports = readReports();
+        const reports = await readReports();
+        if (requestSequence !== dashboardLoadSequence) return;
+        allReports = reports;
         message.classList.remove('is-visible');
         updateSummary(allReports);
         renderCharts(allReports);
         renderRecentReports(allReports);
         renderNotifications(allReports);
+
+        const pendingCount = allReports.filter(report => normalizeStatus(report.status) === 'pending').length;
+        if (lastPendingCount !== null && pendingCount > lastPendingCount) {
+          const newCount = pendingCount - lastPendingCount;
+          showAdminToast(`Có ${newCount} phản ánh mới đang chờ tiếp nhận.`, 'success');
+        }
+        lastPendingCount = pendingCount;
       } catch (error) {
+        if (requestSequence !== dashboardLoadSequence) return;
         console.error('Không thể tải dữ liệu tổng quan:', error);
-        message.textContent = 'Không thể đọc dữ liệu phản ánh trong trình duyệt. Vui lòng kiểm tra dữ liệu hoặc tải lại trang.';
+        message.textContent = error.message || 'Không thể tải dữ liệu phản ánh từ máy chủ. Vui lòng thử lại.';
         message.classList.add('is-visible');
         allReports = [];
         updateSummary([]);
@@ -1761,9 +1813,13 @@
     });
 
     document.addEventListener('DOMContentLoaded', updateDashboard);
-    window.addEventListener('pageshow', event => {
-      if (event.persisted) updateDashboard();
+    window.addEventListener('pageshow', updateDashboard);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateDashboard();
     });
+    window.setInterval(() => {
+      if (!document.hidden) updateDashboard();
+    }, 15000);
     window.addEventListener('storage', event => {
       if (event.key === REPORTS_KEY || event.key === 'tvu_csvc_reports' || event.key === null) updateDashboard();
       if (event.key === 'tvu_current_user' || event.key === null) {
