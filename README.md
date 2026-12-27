@@ -8,7 +8,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.0_InnoDB-4479A1?style=flat&logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?style=flat&logo=docker&logoColor=white)
 
-> **Đồ án Cơ sở ngành Công nghệ Thông tin** — Ứng dụng web lũy tiến (PWA) theo mô hình **Client – Server (Node.js + MySQL)**, phong cách **Light SaaS** đồng bộ nhận diện Cổng thông tin sinh viên Đại học Trà Vinh (`ttsv.tvu.edu.vn`).
+> **Đồ án Cơ sở ngành Công nghệ Thông tin** — Ứng dụng web lũy tiến (PWA) theo mô hình **Client – Server (Node.js + MySQL)**, phong cách **Light SaaS** đồng bộ nhận diện Cổng thông tin sinh viên Trường Đại học Trà Vinh (`ttsv.tvu.edu.vn`).
 
 ---
 
